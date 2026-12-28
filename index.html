@@ -1,0 +1,1897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff2ed">
+<title>蜜桃拍拍！</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='83' text-anchor='middle' font-family='Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif' font-size='86'%3E🍑%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --pink:#f45074; --ink:#884c53; --ledges:#f1999f;
+  --fruit:min(44svh,61vw,525px);
+  --tray:min(95vw,1450px);
+  --tile-h:clamp(80px,min(12.9svh,8.3vw),129px);
+  --tile-min:68px;
+  --edge:clamp(20px,3.8vw,70px);
+  font-family:ui-rounded,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink); background:#ffe0df;
+  -webkit-tap-highlight-color:transparent;
+}
+body,h1{margin:0}
+body{
+  overflow:hidden; overscroll-behavior:none;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+  background:radial-gradient(ellipse 53% 56% at 50% 41%,#fffaf1 0%,#fff4eab0 48%,transparent 99%),
+             linear-gradient(#fff2ec 0,#ffe6df 59%,#ffd3d7);
+}
+button{font:inherit; color:inherit; padding:0; border:0; cursor:pointer; touch-action:manipulation}
+button:focus-visible, #arena:focus-visible{outline:3px solid #ab385a; outline-offset:6px}
+svg{display:block; overflow:visible}
+main{
+  position:relative; height:100vh; height:100svh; width:100%; overflow:hidden;
+  display:flex; align-items:center; flex-direction:column;
+  padding:env(safe-area-inset-top) 0 max(4.4svh,env(safe-area-inset-bottom));
+  touch-action:none; isolation:isolate;
+}
+.dots,.scenery{pointer-events:none; position:absolute; z-index:-2}
+.dots{
+  inset:0; background:radial-gradient(#ef9f93 1.45px,transparent 1.65px) center / 25px 25px;
+  opacity:.26; mask-image:radial-gradient(ellipse 60% 85%,transparent 20%,#000);
+}
+.scenery{width:100%; height:34%; bottom:-1px; left:0}
+header{
+  position:absolute; top:calc(clamp(20px,4svh,52px) + env(safe-area-inset-top));
+  left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));
+  display:flex; align-items:center; justify-content:space-between; pointer-events:none; z-index:4
+}
+.brand{width:clamp(180px,17vw,256px); transform:rotate(-5deg); filter:drop-shadow(0 4px 0 #ec8d8852)}
+.actions{display:flex; gap:16px;pointer-events:auto}
+.control{
+  display:grid; place-items:center; color:var(--pink); border-radius:50%;
+  width:clamp(46px,6svh,58px); aspect-ratio:1; background:linear-gradient(#fff,#fffaf7);
+  border:2px solid #fff; box-shadow:0 3px 0 #f6bdb6,0 6px 12px #d588782b;
+  transition:transform .14s,box-shadow .14s;
+}
+.control svg{width:54%; height:54%}
+.control:active{transform:translateY(3px);box-shadow:0 1px 0 #f6bdb6}
+#sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .muted{display:none}
+.score{flex:1.76; display:flex; flex-direction:column;align-items:center; justify-content:center;
+  font-size:clamp(13px,1.82svh,18px); font-weight:700;letter-spacing:.15em;color:#b36b6a;
+  padding:2.8svh 0 0; line-height:1.5; pointer-events:none;
+}
+.score>span{padding-left:.15em}
+.number{
+  font:1000 clamp(50px,9.5svh,108px)/1 ui-rounded,"Arial Rounded MT Bold","Avenir Next",sans-serif;
+  position:relative; letter-spacing:-.035em; padding:0 .035em .04em 0;
+  -webkit-text-stroke:.025em currentColor; color:var(--pink);
+}
+#hits{display:block; font-variant-numeric:tabular-nums; paint-order:stroke fill; -webkit-text-stroke:.125em white;
+  filter:drop-shadow(0 .045em 0 #ffb3ae) drop-shadow(0 .075em .07em #de7d6d29)}
+.number svg{position:absolute; width:.36em; top:.32em; right:calc(100% + .16em)}
+.number svg:last-child{left:calc(100% + .16em);transform:scaleX(-1)}
+#arena{position:relative;flex:none; width:var(--fruit);height:var(--fruit);margin-bottom:4.2svh;border-radius:47%;outline-offset:14px}
+#crown{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:51% 16%}
+#arena canvas{position:absolute;inset:-20%;width:140%;height:140%;pointer-events:none}
+#shadow{
+  position:absolute; top:calc(100% + 2.8svh);left:15%;width:70%;height:10%;
+  background:radial-gradient(ellipse closest-side,#ec826865,#ec8d7536 56%,transparent);
+  translate:0 -50%;filter:blur(3px);pointer-events:none
+}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:-1}
+.float{position:absolute; width:var(--w); rotate:var(--r,0deg);animation:drift 3.9s var(--delay,0s) ease-in-out infinite alternate}
+.h1{--w:13.5%;top:22%;left:-34%;--r:-20deg}
+.h2{--w:11.5%;right:-33%;top:64%;--r:19deg;--delay:-2s}
+.s1{--w:8%;right:-20%;top:9%;--delay:-1.4s}
+.s2{--w:5.5%;right:-28%;top:4%}
+.s3{--w:7.5%;left:-19%;top:74%;--delay:-2.4s}
+.s4{--w:4%;left:-25%;top:84%}
+.s5{--w:5.5%;left:-4%;top:5%;--delay:-1.7s}
+.s6{--w:5%;right:-9%;top:88%;--delay:-1.2s}
+.hint{
+  display:flex;gap:9px; align-items:center;justify-content:center;flex:1;pointer-events:none;
+  font-weight:600;font-size:clamp(14px,1.95svh,19px);letter-spacing:.06em;color:#af6765
+}
+.hint svg{width:1.8em;color:#df7477;stroke-width:1.9}
+.touch,.pullHint,.pinching .hitHint{display:none}
+.pinching .pullHint{display:block}
+@media(pointer:coarse){.touch{display:block}.mouse{display:none}}
+#tools{
+  --gutter:clamp(5px,min(.62vw,1svh),11px);--pad:clamp(8px,1.27svh,14px);
+  --under:min(22px,4svh);
+  width:var(--tray);max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+  z-index:4;flex:none;display:flex;gap:calc(var(--gutter)*1.8);
+  padding-block:8px var(--under);margin-block:-8px calc(-1 * var(--under));
+  overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;
+  scroll-padding-inline:12px;
+  mask-image:linear-gradient(to right,transparent,#000 var(--left,0px),#000 calc(100% - var(--right,0px)),transparent)
+}
+#tools::-webkit-scrollbar{display:none}
+#tools.moreLeft{--left:24px}
+#tools.moreRight{--right:24px}
+#kit,#pinchPanel{
+  display:flex;flex:10 0 auto;gap:var(--gutter);padding:var(--pad);
+  border:2px solid #fff; background:#fffdf8f5;
+  border-radius:clamp(27px,4.3svh,42px);
+  box-shadow:0 5px 0 #f7b7b7,0 10px 0 #f5b0ad47,0 14px 30px #ce70652b
+}
+#pinchPanel{flex-grow:4;background:#fff5f8}
+#pinchPanel .tool:not([aria-pressed=true]){background:linear-gradient(#ffebef,#ffdce6);color:#be5267;box-shadow:inset 0 -3px 0 #ffb9c566}
+.tool{
+  --radius:clamp(17px,2.8svh,27px);
+  flex:1 0 auto;white-space:nowrap;width:var(--tile-min);height:var(--tile-h);position:relative;
+  display:flex; align-items:center; justify-content:center; gap:4%;flex-direction:column;
+  background:linear-gradient(#fff9f4,#fff1eb);border-radius:var(--radius);
+  color:#864c4a; font-size:clamp(13px,min(1.36vw,1.9svh),18px);line-height:1.3; font-weight:700;
+  box-shadow:inset 0 -3px 0 #f9d6c766,inset 0 0 0 1.5px #ffebe2;
+  transition:background .2s,transform .15s,box-shadow .2s;
+}
+.tool .icon{width:90%;height:60%;filter:drop-shadow(0 3px 1px #a04a3826);transition:transform .22s cubic-bezier(.3,.9,.4,1.4)}
+.tool[aria-pressed=true]{
+  color:#ea3c60;background:linear-gradient(160deg,#ffe1de,#ffc7cc);
+  box-shadow:inset 0 0 0 3px #ff6280,inset 0 0 0 5px #ffffff73,0 3px 0 #e8426270;
+}
+.check{display:none;position:absolute;right:-.22em;top:-.31em;width:1.5em;height:1.5em;
+  filter:drop-shadow(0 2px 1px #d0626c29)}
+.tool[aria-pressed=true] .check{display:block}
+@media(hover:hover){
+  .control:hover:not(:active){transform:translateY(-2px)}
+  .tool:hover .icon{transform:translateY(-4%) rotate(-7deg) scale(1.07)}
+  .tool[aria-pressed=false]:hover{background:#ffece4}
+}
+.tool:active{transform:scale(.94)}
+#fx,#striker,#cord{position:absolute;pointer-events:none;z-index:2;left:0;top:0}
+#cord{opacity:0}#cord>g{filter:drop-shadow(3px 6px 4px #8e372642)}
+#fx{z-index:3;width:100%;height:100%}
+#striker{width:calc(var(--fruit)*.42);opacity:0;transform-origin:50% 50%;filter:drop-shadow(4px 9px 5px #8e372641)}
+.dragging{cursor:none}
+.pinching #arena{cursor:grab}
+.pinching.dragging,.pinching.dragging #arena{cursor:grabbing}
+@keyframes drift{to{transform:translateY(14%) rotate(8deg)}}
+@media(max-width:780px),(max-aspect-ratio:4/5){
+  :root{--fruit:min(72vw,44svh);--tile-h:clamp(68px,10.8svh,96px);--tile-min:clamp(64px,18.2vw,82px);--edge:5.2vw}
+  main{padding-bottom:max(5.5svh,calc(14px + env(safe-area-inset-bottom)))}
+  header{top:calc(3svh + env(safe-area-inset-top))}
+  .actions{gap:11px}.control{width:clamp(38px,10.8vw,50px)}
+  .brand{width:clamp(136px,38vw,215px)}
+  .score{padding:8.2svh 0 calc(var(--fruit)*.05);flex:1.34}
+  .number{font-size:clamp(43px,8.2svh,92px)}
+  .h1{left:-19%;top:19%;--w:10.8%}.h2{right:-19%;top:69%;--w:9.8%}
+  .s1{right:-7%;top:7%}.s2{right:-14%;top:2%}.s3{left:-10%}.s4{left:-16%}
+  .s5{left:2%;top:-8%}.s6{right:4%;top:94%}
+  .tool{--radius:clamp(15px,4.8vw,23px);font-size:clamp(13px,3.45vw,16px)}
+  #tools{--pad:clamp(7px,2vw,10px);--gutter:clamp(5px,1.55vw,9px)}
+  #kit,#pinchPanel{border-radius:clamp(22px,7vw,32px)}
+  .tool[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #ff6280,inset 0 0 0 4px #ffffff73,0 2px 0 #e8426270}
+  .hint{font-size:clamp(14px,3.65vw,18px)}
+  .dots{background-size:18px 18px}
+  .scenery{height:30%}
+}
+@media(max-height:600px) and (max-aspect-ratio:11/10){
+  :root{--fruit:min(64vw,39svh);--tile-h:clamp(52px,12.4svh,69px)}
+  .score{padding-top:10svh;font-size:12px}
+  .number{font-size:7.4svh}
+  header{top:calc(2svh + env(safe-area-inset-top))}
+  .brand{width:min(35vw,25svh)}
+  .control{width:clamp(32px,7.6svh,42px)}
+  .hint{font-size:13px}
+}
+@media(max-height:650px) and (min-aspect-ratio:11/10){
+  :root{--fruit:42svh;--tile-h:clamp(48px,16.5svh,84px);--tile-min:clamp(58px,16svh,74px)}
+  main{padding-bottom:max(4svh,env(safe-area-inset-bottom))}
+  header{top:calc(3svh + env(safe-area-inset-top))}
+  .brand{width:min(22vw,164px)}.control{width:clamp(33px,9svh,45px)}
+  .score{padding:1.1svh 0 0;flex:1.65;font-size:clamp(10px,2.7svh,15px)}
+  .number{font-size:10.5svh}
+  .hint{font-size:clamp(11px,3.3svh,16px)}
+  #tools{--pad:clamp(5px,1.4svh,9px);--gutter:clamp(4px,1.35svh,8px)}
+  #kit,#pinchPanel{border-radius:5svh}
+  .tool{font-size:clamp(11px,2.8svh,15px);--radius:3.6svh}
+  .h1{left:-19%;top:51%}.h2{right:-22%}.s5{display:none}
+}
+@media(prefers-reduced-motion:reduce){.float{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <linearGradient id="logoFill" x2="0" y2="1">
+    <stop stop-color="#ff8196"/><stop offset=".5" stop-color="#ff5373"/><stop offset="1" stop-color="#fc436a"/>
+  </linearGradient>
+  <radialGradient id="blush" cx=".32" cy=".22" r=".8">
+    <stop stop-color="#ffb5bf"/><stop offset=".43" stop-color="#ff809b"/>
+    <stop offset=".85" stop-color="#ff5376"/><stop offset="1" stop-color="#f34565"/>
+  </radialGradient>
+  <symbol id="love" viewBox="0 0 54 50">
+    <path d="M27 47C24 47 2 31 2 16C2 2 18 -4 27 9C36 -4 52 2 52 16C52 31 30 47 27 47Z" fill="url(#blush)" stroke="#fff" stroke-width="3.6"/>
+    <path d="M10 16Q11 10 17 10" fill="none" stroke="#fff" opacity=".88" stroke-width="4.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="shine" viewBox="0 0 34 42">
+    <path d="M14.2 4Q17 -3.5 19.8 4C22 13 23 15 30 18Q37 21 30 24C23 27 22 29 19.8 38Q17 45.5 14.2 38C12 29 11 27 4 24Q-3 21 4 18C11 15 12 13 14.2 4Z" fill="currentColor" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="lines" viewBox="0 0 34 46">
+    <path d="M15 5l9 9M5 23l14 2M10 41l11-5" fill="none" stroke="#ff8796" stroke-width="5.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ok" viewBox="0 0 26 26">
+    <circle cx="13" cy="13" r="12" fill="#ff5577" stroke="white" stroke-width="2.2"/>
+    <path d="M7.7 13.2l3.6 3.5 7-7.5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </symbol>
+  <linearGradient id="wood" x2="1" y2="0">
+    <stop stop-color="#9c4825"/><stop offset=".18" stop-color="#da7843"/><stop offset=".38" stop-color="#ffbc75"/>
+    <stop offset=".67" stop-color="#e07d46"/><stop offset="1" stop-color="#a14b26"/>
+  </linearGradient>
+  <linearGradient id="brass">
+    <stop stop-color="#c47b22"/><stop offset=".27" stop-color="#ffeb84"/><stop offset=".55" stop-color="#ffcb48"/><stop offset="1" stop-color="#dc7d19"/>
+  </linearGradient>
+  <linearGradient id="leather" x2=".9" y2=".4">
+    <stop stop-color="#6a3424"/><stop offset=".36" stop-color="#ad5b35"/><stop offset=".73" stop-color="#914529"/><stop offset="1" stop-color="#4b271f"/>
+  </linearGradient>
+  <linearGradient id="silver">
+    <stop stop-color="#818ca0"/><stop offset=".27" stop-color="#e8f0ff"/><stop offset=".48" stop-color="#bbc7d8"/><stop offset="1" stop-color="#657894"/>
+  </linearGradient>
+  <linearGradient id="white">
+    <stop stop-color="#aac0e1"/><stop offset=".26" stop-color="white"/><stop offset=".63" stop-color="#f0f6ff"/><stop offset="1" stop-color="#8aa7d6"/>
+  </linearGradient>
+  <linearGradient id="mint">
+    <stop stop-color="#1f9b98"/><stop offset=".29" stop-color="#97f9d4"/><stop offset=".63" stop-color="#5cddc0"/><stop offset="1" stop-color="#109989"/>
+  </linearGradient>
+  <linearGradient id="net" x2=".2" y2="1">
+    <stop stop-color="#72e3d0"/><stop offset="1" stop-color="#24b7a4"/>
+  </linearGradient>
+  <linearGradient id="coral" x2=".65" y2=".95">
+    <stop stop-color="#ffa477"/><stop offset=".48" stop-color="#ff6e66"/><stop offset="1" stop-color="#c7375f"/>
+  </linearGradient>
+  <linearGradient id="strawberry" x2=".9" y2=".65">
+    <stop stop-color="#ffb3a6"/><stop offset=".46" stop-color="#ff7192"/><stop offset="1" stop-color="#d93370"/>
+  </linearGradient>
+  <linearGradient id="sun" x2=".65" y2=".95">
+    <stop stop-color="#fff4aa"/><stop offset=".55" stop-color="#ffbc4c"/><stop offset="1" stop-color="#f27239"/>
+  </linearGradient>
+  <symbol id="whip" viewBox="0 0 100 100" overflow="visible">
+    <g fill="none" stroke-linecap="round">
+      <path d="M46 56C18 46 10 80 39 85C70 90 97 44 70 16C55 0 23 5 19 29C15 53 58 57 60 33C61 18 40 16 37 31" stroke="#6b3529" stroke-width="5.6"/>
+      <path d="M46 55C18 45 10 79 39 84C70 89 97 43 70 15C55 -1 23 4 19 28C15 52 58 56 60 32C61 17 40 15 37 30" stroke="#c17243" stroke-width="2.2"/>
+      <path d="M37 29Q34 43 45 44" stroke="#713c2e" stroke-width="2.8"/>
+      <path d="M36 32Q39 38 45 38M37 31Q30 43 33 53" stroke="#96522c" stroke-width="2"/>
+      <path d="M39 54Q54 57 62 65" stroke="#6a3022" stroke-width="8"/>
+      <path d="M39 52Q54 55 62 63" stroke="#cd8056" stroke-width="2.5"/>
+    </g>
+    <g transform="translate(58 61) rotate(-46)"><g id="grip">
+      <rect x="-7.8" y="-8" width="15.6" height="49" rx="6" fill="url(#leather)" stroke="#512618" stroke-width="1.6"/>
+      <path d="M-7 3l14 5M-7 10l14 5M-7 17l14 5M-7 24l14 5" stroke="#4e1c18" stroke-width="3" opacity=".8"/>
+      <path d="M-7 1l14 5M-7 8l14 5M-7 15l14 5M-7 22l14 5" stroke="#e89664" stroke-width="1.6" opacity=".8"/>
+      <rect x="-8.6" y="-5.5" width="17.2" height="6" rx="2" fill="url(#brass)"/>
+      <rect x="-9" y="31" width="18" height="6" rx="2.5" fill="url(#brass)"/>
+    </g></g>
+  </symbol>
+  <symbol id="swatter" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(48 51) rotate(-37)">
+      <rect x="-3.6" y="-3" width="7.2" height="43" rx="3" fill="url(#mint)" stroke="#239f99" stroke-width="1.3"/>
+      <rect x="-6.6" y="22" width="13.2" height="36" rx="6.3" fill="url(#mint)" stroke="#179387" stroke-width="1.7"/>
+      <circle cx="0" cy="51" r="2.8" fill="#17857c" stroke="#b3fae6" stroke-width="1.1"/>
+      <path d="M-10 2Q-5 8 -4 13L4 13Q5 8 10 2" fill="url(#mint)" stroke="#22968d" stroke-width="1.6"/>
+      <rect x="-22" y="-51" width="44" height="55" rx="12" fill="#c8fae9" stroke="#1b9b8f" stroke-width="6.5"/>
+      <rect x="-22.5" y="-53" width="44" height="55" rx="12" stroke="url(#net)" stroke-width="5.6" fill="none"/>
+      <path d="M-15 -49V-2M-7.5 -50V0M0 -50V1M7.5 -50V0M15 -49V-2M-20 -44H20M-21 -36H21M-21 -28H21M-21 -20H21M-21 -12H21M-20 -4H20" stroke="#249e96" stroke-width="2.35" opacity=".88"/>
+      <path d="M-23 -21V-41Q-23 -54 -11 -54H9" stroke="#d1fff4" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="cable" viewBox="0 0 100 100" overflow="visible">
+    <path id="wire" d="M22 40C21 59 35 82 55 86C86 92 93 57 65 50C45 45 17 73 40 86C70 101 89 49 75 31" fill="none"/>
+    <use href="#wire" stroke="#8799ba" stroke-width="11"/>
+    <use href="#wire" stroke="#d2e0f8" stroke-width="8.3" transform="translate(-.6 -1)"/>
+    <use href="#wire" stroke="white" stroke-width="4.8" transform="translate(-1.2 -1.9)"/>
+    <g transform="translate(21 32) rotate(-14)"><g id="usb">
+      <rect x="-8.4" y="-24" width="16.8" height="18" rx="1.5" fill="url(#silver)" stroke="#7886a1" stroke-width="1.35"/>
+      <path d="M-5.4 -18h3.8v3h-3.8zM1.6 -18h3.8v3H1.6z" fill="#5e6a7b"/>
+      <rect x="-6.7" y="6" width="13.4" height="14" rx="3" fill="url(#white)" stroke="#899cbe" stroke-width="1.5"/>
+      <rect x="-12" y="-9" width="24" height="23" rx="4.5" fill="url(#white)" stroke="#8fa3c8" stroke-width="1.5"/>
+      <path d="M0 -4V9M-3 -1l3-3 3 3M-5 2l5 4 5-4" stroke="#9baac0" stroke-width="1.6" fill="none"/>
+    </g></g>
+    <g transform="translate(73 27) rotate(-22)"><g id="plug">
+      <rect x="-5.8" y="-19" width="11.6" height="13" rx="2" fill="url(#silver)" stroke="#7d90ad" stroke-width="1.4"/>
+      <rect x="-6" y="6" width="12" height="12" rx="3" fill="url(#white)" stroke="#8fa3c8" stroke-width="1.4"/>
+      <rect x="-8" y="-9" width="16" height="21" rx="4" fill="url(#white)" stroke="#8fa3c8" stroke-width="1.55"/>
+    </g></g>
+  </symbol>
+  <linearGradient id="rubber" x1="0" y1=".2" x2=".94" y2=".7">
+    <stop stop-color="#a3f3ff"/><stop offset=".42" stop-color="#64d4ff"/><stop offset="1" stop-color="#3693ed"/>
+  </linearGradient>
+  <linearGradient id="strapGold" x2="0" y2="1">
+    <stop stop-color="#fff6a0"/><stop offset=".45" stop-color="#ffd844"/><stop offset="1" stop-color="#ffa31e"/>
+  </linearGradient>
+  <path id="sole" d="M-25 -25C-25 -42 -14 -52 1 -52C16 -52 25 -41 25 -25C25 -12 17 -4 17 9C17 18 21 25 20 34C19 46 11 51 -1 51C-15 51 -22 44 -22 32C-22 20 -19 14 -20 3C-21 -6 -25 -14 -25 -25Z"/>
+  <symbol id="slipper" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(50 48) rotate(-35)" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#sole" transform="translate(-3 4)" fill="#3674c6" stroke="#2756a0" stroke-width="2.8"/>
+      <use href="#sole" transform="translate(-1.6 2)" fill="#e3faff" stroke="#f6ffff" stroke-width="1.6"/>
+      <use href="#sole" fill="url(#rubber)" stroke="#297aca" stroke-width="2.6"/>
+      <use href="#sole" transform="scale(.86 .93)" fill="none" stroke="#c6f8ff" stroke-width="1.8"/>
+      <path d="M-11 20Q-1 23 9 20M-12 27Q-1 30 10 27M-11 34Q-1 37 9 34" fill="none" stroke="#257bc8" stroke-width="2.8" opacity=".63"/>
+      <g fill="none">
+        <path id="strap" d="M-21 5C-20 -8 -9 -17 0 -31C8 -19 19 -10 20 5"/>
+        <use href="#strap" transform="translate(0 4)" stroke="#135998" stroke-width="11" opacity=".55"/>
+        <use href="#strap" stroke="#cb6b18" stroke-width="11"/>
+        <use href="#strap" stroke="url(#strapGold)" stroke-width="8"/>
+        <path d="M-22 2Q-19 -9 -10 -18M5 -27L13 -17" stroke="#fff9ba" stroke-width="2.3"/>
+      </g>
+      <circle cy="-31" r="5.6" fill="#ff824b" stroke="#fff1a8" stroke-width="2.4"/>
+      <circle cx="-1" cy="-33" r="1.7" fill="#ffe8b7"/>
+    </g>
+  </symbol>
+  <g id="buckle" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-15" y="-11" width="30" height="22" rx="5" fill="none" stroke="#753a15" stroke-width="7"/>
+    <rect x="-15" y="-12" width="30" height="22" rx="5" fill="none" stroke="url(#brass)" stroke-width="5"/>
+    <path d="M-10 -13H6" stroke="#fff3bd" stroke-width="1.7"/>
+    <path d="M-15 0H13" stroke="#7c471b" stroke-width="4.6"/>
+    <path d="M-15 -1H13" stroke="#ffdb6b" stroke-width="3.5"/>
+  </g>
+  <symbol id="belt" viewBox="0 0 100 100" overflow="visible">
+    <g transform="rotate(-16 50 50)" stroke-linejoin="round">
+      <path d="M6 56V35C6 9 91 9 93 35V60Z" fill="#603025" stroke="#4d2319" stroke-width="3"/>
+      <path d="M8 34C18 13 81 13 91 34" fill="none" stroke="#bf6b3a" stroke-width="4"/>
+      <ellipse cx="50" cy="54" rx="35" ry="12" fill="#fff4ee"/>
+      <path d="M6 35C9 56 88 59 93 35V64C85 88 5 83 6 59Z" fill="url(#leather)" stroke="#54291d" stroke-width="2.8"/>
+      <path d="M10 44Q46 65 90 44M10 61Q45 84 89 63" stroke="#f6ba77" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+      <path d="M50 53Q80 53 93 45L97 56L87 69L54 75Z" fill="#ad5831" stroke="#642e1c" stroke-width="2.5"/>
+      <path d="M56 55Q80 55 92 47" fill="none" stroke="#eda166" stroke-width="2.5"/>
+      <g fill="#4b2015"><circle cx="64" cy="63" r="3"/><circle cx="76" cy="61" r="3"/><circle cx="87" cy="57" r="3"/></g>
+      <use href="#buckle" transform="translate(39 64) rotate(7) scale(1.3)"/>
+    </g>
+  </symbol>
+  <symbol id="stick" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(50 50) rotate(-40)" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-12 -49H12L10 50C10 57 -10 57 -10 50Z" fill="url(#wood)" stroke="#8c4824" stroke-width="2.6"/>
+      <path d="M-7 -43Q-3 -37 -6 1T-4 46M-2 -31V-14" fill="none" stroke="#ffe0a3" stroke-width="2.1"/>
+      <path d="M6 -44C9 -27 -3 -15 5 1S6 30 5 46M-1 39Q-4 26 0 19M6 -20Q1 -12 6 -5" fill="none" stroke="#9c5127" stroke-width="1.7"/>
+      <ellipse cy="-49" rx="12" ry="6" fill="#ffda98" stroke="#99592d" stroke-width="2.5"/>
+      <ellipse cy="-49" rx="6.4" ry="2.7" fill="none" stroke="#d58a41" stroke-width="1.6"/>
+      <path d="M-8 49Q0 53 8 49" stroke="#ffcd8b" stroke-width="1.7" fill="none"/>
+    </g>
+  </symbol>
+  <linearGradient id="stunCase">
+    <stop stop-color="#262344"/><stop offset=".27" stop-color="#615f96"/>
+    <stop offset=".62" stop-color="#3a375f"/><stop offset="1" stop-color="#211f3e"/>
+  </linearGradient>
+  <symbol id="stun" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(50 50) rotate(-37)" stroke="#282343" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-14 -32V-47H-8V-32M8 -32V-47H14V-32" fill="#bccfea"/>
+      <path d="M-10 -46L-5 -51 -1 -44 4 -52 10 -46" stroke="#3db9ff" stroke-width="6" fill="none"/>
+      <path d="M-10 -46L-5 -51 -1 -44 4 -52 10 -46" stroke="white" stroke-width="2.6" fill="none"/>
+      <rect x="-11" y="-5" width="22" height="58" rx="6" fill="url(#stunCase)"/>
+      <path d="M-9 18H9M-9 25H9M-9 32H9M-9 39H9" fill="none" stroke-width="3.4"/>
+      <rect x="-16" y="-36" width="32" height="50" rx="6" fill="url(#stunCase)"/>
+      <path d="M-10 -30V-7" stroke="#bcb7ee"/>
+      <path d="M1 -27H9L2 -15H9L-5 3 -2 -10H-8Z" stroke="#ffc441" fill="#fff676" stroke-width="1.5"/>
+      <path d="M-13 9H13M-8 46H8" fill="none" stroke="#65eaff" stroke-width="4"/>
+    </g>
+  </symbol>
+  <linearGradient id="sausageSkin" x1="0" y1="0" x2="1" y2=".2" gradientUnits="objectBoundingBox">
+    <stop stop-color="#ae1831"/><stop offset=".38" stop-color="#ff6442"/><stop offset="1" stop-color="#ca1530"/>
+  </linearGradient>
+  <g id="sausageTie" stroke-linejoin="round">
+    <path d="M0 -44L-6 -55Q0 -53 6 -55Z" fill="#f54138" stroke="#ab2032" stroke-width="2.4"/>
+    <path d="M-4 -47H4" stroke="#ffcc50" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <symbol id="sausage" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(50 50) rotate(-40)" fill="none" stroke-linecap="round">
+      <path d="M0 -31Q-16 0 0 31" stroke="#991632" stroke-width="33"/>
+      <path d="M0 -31Q-16 0 0 31" stroke="url(#sausageSkin)" stroke-width="28"/>
+      <path d="M-4 -33Q-20 -2 -4 32" stroke="#ff7354" stroke-width="12"/>
+      <path d="M-4 -37Q-10 -32 -12 -23M-15 -16L-16 -12" stroke="#ffd6ad" stroke-width="4.6"/>
+      <path d="M2 -29L8 -21M-3 -14L4 -5M-3 3L4 11" stroke="#b41b28" stroke-width="3.4"/>
+      <path d="M2 -26L6 -21M-3 -11L2 -5M-3 6L2 11" stroke="#ff9e76" stroke-width="2.3"/>
+      <use href="#sausageTie"/><use href="#sausageTie" transform="scale(1 -1)"/>
+    </g>
+  </symbol>
+  <linearGradient id="lipGloss" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#ff7894"/><stop offset=".4" stop-color="#fa2459"/><stop offset=".54" stop-color="#e61549"/>
+    <stop offset=".73" stop-color="#ff5e80"/><stop offset="1" stop-color="#da1045"/>
+  </linearGradient>
+  <symbol id="kiss" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(50 50)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-45 -1Q0 -19 45 -1Q0 26 -45 -1" fill="#961432"/>
+      <path id="kissShape" fill="url(#lipGloss)" stroke="#c61946" stroke-width="2.2"
+        d="M-46 -2C-29 -7 -21 -34 -3 -22Q0 -19 3 -22C21 -34 29 -7 46 -2C23 4 16 -9 3 -4Q0 -3 -3 -4C-16 -9 -23 4 -46 -2Z
+           M-46 -2C-32 5 -22 5 -11 4Q0 7 11 4C22 5 32 5 46 -2C29 20 20 26 0 26S-29 20 -46 -2Z"/>
+      <path d="M-23 -12Q-15 -21 -10 -18M-13 13Q-7 17 3 16" fill="none" stroke="#ffbecb" stroke-width="4.2"/>
+      <circle cx="10" cy="15" r="2" fill="#fff1fa"/>
+    </g>
+  </symbol>
+  <radialGradient id="cupRed" cx=".32" cy=".25" r=".75">
+    <stop stop-color="#ffac87"/><stop offset=".38" stop-color="#ff5549"/><stop offset=".8" stop-color="#e42c35"/><stop offset="1" stop-color="#a71830"/>
+  </radialGradient>
+  <symbol id="shake" viewBox="0 0 100 100" overflow="visible">
+    <use href="#peachFace" transform="translate(13 13) rotate(-9 37 36)"/>
+    <path d="M10 30Q-3 50 10 70M17 37Q9 50 17 63M90 30Q103 50 90 70M83 37Q91 50 83 63" fill="none" stroke="#e84b6d" stroke-width="4.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="plunger" viewBox="0 0 100 100" overflow="visible">
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <rect x="42.5" y="4" width="15" height="54" rx="6" fill="url(#wood)" stroke="#964621" stroke-width="2.3"/>
+      <path d="M47 12V44" stroke="#ffe0a4" stroke-width="2.6"/>
+      <path d="M39 55V48Q50 44 61 48V55C75 59 79 67 83 81Q50 92 17 81C21 67 25 59 39 55Z" fill="url(#cupRed)" stroke="#a41f31" stroke-width="2.5"/>
+      <path d="M40 54Q50 57 60 54" fill="none" stroke="#b81c2e" stroke-width="2.2"/>
+      <path d="M29 71Q32 63 41 61M45 50L50 49" stroke="#ffd4ba" fill="none" stroke-width="4"/>
+      <path d="M14 80Q15 77 20 78Q50 85 80 78Q86 77 86 82V85C86 99 14 99 14 85Z" fill="url(#cupRed)" stroke="#a7192a" stroke-width="2.6"/>
+      <path d="M20 83Q28 87 42 87" stroke="#ffb295" stroke-width="3" fill="none"/>
+    </g>
+  </symbol>
+  <linearGradient id="cupLip" x1=".2" y1="0" x2=".78" y2="1">
+    <stop stop-color="#ffae8d"/><stop offset=".23" stop-color="#ff5348"/>
+    <stop offset=".65" stop-color="#e52336"/><stop offset="1" stop-color="#a9102c"/>
+  </linearGradient>
+  <radialGradient id="cupDome" cx=".32" cy=".25" r=".74">
+    <stop stop-color="#ffa481"/><stop offset=".22" stop-color="#ff5543"/>
+    <stop offset=".54" stop-color="#f52d35"/><stop offset=".86" stop-color="#c20f27"/>
+    <stop offset="1" stop-color="#930e22"/>
+  </radialGradient>
+  <radialGradient id="woodFace" cx=".32" cy=".24" r=".79">
+    <stop stop-color="#fff1be"/><stop offset=".52" stop-color="#ffd595"/><stop offset="1" stop-color="#e8a051"/>
+  </radialGradient>
+  <g id="cupFront" transform="translate(50 50)" stroke-linejoin="round" stroke-linecap="round">
+    <circle r="33" fill="url(#cupLip)" stroke="#9f1525" stroke-width="1.4"/>
+    <circle r="28.8" fill="#a41326"/>
+    <circle r="27.5" fill="url(#cupDome)"/>
+    <g fill="none">
+      <path d="M-31 -3A31 31 0 0 1 2 -31" stroke="#ffded1" stroke-width="1.65"/>
+      <path d="M7 -30L11 -29" stroke="#ffbcaf" stroke-width="1.65"/>
+      <path d="M-22 -8Q-19 -18 -9 -21" stroke="#ffcfb0" stroke-width="3.2"/>
+      <path d="M-23 -3L-23 -2" stroke="#ffcfb0" stroke-width="2.8"/>
+      <path d="M-17 25Q1 37 20 23" stroke="#ff4c51" stroke-width="1.5" opacity=".8"/>
+      <path id="cupShade" d="M3 4L10 14" stroke="#761119" stroke-width="17" opacity=".44"/>
+    </g>
+    <g id="cupNeck">
+      <circle r="13.5" fill="url(#cupLip)" stroke="#9f1225" stroke-width="1.6"/>
+      <circle r="10.8" fill="#731018"/>
+      <g id="cupAxis">
+        <path id="woodShaft" fill="url(#wood)" stroke="#773319" stroke-width="1.4"/>
+        <path id="shaftLight" fill="none" stroke="#ffe9ad" stroke-width="1.8"/>
+        <g id="woodEnd">
+          <circle r="9.6" fill="url(#wood)" stroke="#76381b" stroke-width="1.1"/>
+          <circle r="8.1" fill="url(#woodFace)" stroke="#ea9c50" stroke-width=".65"/>
+          <path d="M-7 -2A7.3 7.3 0 0 1 3 -6.6" fill="none" stroke="#fff5d6" stroke-width="1.25"/>
+          <path d="M-6 .5C-5 6 1 8 4.8 4Q7 1 5 -2.5M-3.8 -1Q-4 3 0 3.7C4 4 5 -2 1 -3.5Q-1 -4 -2 -3M.4 .7L1.3 .1" fill="none" stroke="#bb6b32" stroke-width=".82" opacity=".78"/>
+        </g>
+      </g>
+    </g>
+  </g>
+  <path id="plume" d="M0 0Q-13 -5 -14 -18L-9 -13Q-18 -24 -12 -37L-9 -31Q-11 -43 -3 -52Q-1 -55 2 -53Q13 -46 12 -30L9 -36Q17 -22 9 -13L14 -18Q13 -6 0 0Z"/>
+  <symbol id="duster" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(54 55) rotate(-42)">
+      <rect x="-5" y="-5" width="10" height="58" rx="5" fill="url(#wood)" stroke="#b35b29" stroke-width="1.6"/>
+      <g transform="translate(0 2)">
+        <use href="#plume" fill="url(#coral)" transform="rotate(-28)"/>
+        <use href="#plume" fill="url(#strawberry)" transform="rotate(25)"/>
+        <use href="#plume" fill="url(#sun)" transform="scale(1 1.14)"/>
+        <use href="#plume" fill="url(#strawberry)" transform="translate(-2 1) rotate(-15) scale(.9 .89)"/>
+        <use href="#plume" fill="url(#coral)" transform="translate(1 1) rotate(15) scale(.77 .84)"/>
+        <use href="#plume" fill="url(#sun)" transform="translate(-1 4) scale(.65 .66)"/>
+        <path d="M-16 -40Q-12 -24 -8 -22M3 -21Q10 -26 11 -35M-2 -50L-1 -44M0 -6L0 -18" stroke="#ffedc4" stroke-width="2.3" stroke-linecap="round" fill="none" opacity=".77"/>
+      </g>
+      <rect x="-8.5" y="-2" width="17" height="9" rx="2.5" fill="url(#brass)" stroke="#ca7628" stroke-width="1.4"/>
+      <path d="M-7 9H7" stroke="#bf4b25" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <radialGradient id="goldPalm" cx="42%" cy="39%" r="65%">
+    <stop stop-color="#ffe86c"/><stop offset=".55" stop-color="#ffd044"/><stop offset=".83" stop-color="#ffb621"/><stop offset="1" stop-color="#dd7b08"/>
+  </radialGradient>
+  <linearGradient id="goldFinger">
+    <stop stop-color="#ec920c"/><stop offset=".17" stop-color="#ffc02c"/>
+    <stop offset=".43" stop-color="#ffdb4e"/><stop offset=".77" stop-color="#ffce35"/><stop offset="1" stop-color="#ed9809"/>
+  </linearGradient>
+  <radialGradient id="softShine">
+    <stop stop-color="#ffef94" stop-opacity=".87"/><stop offset="1" stop-color="#ffdf64" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="pinchGold" x2="0" y2="1">
+    <stop stop-color="#ffbb21"/><stop offset=".3" stop-color="#ffdb48"/><stop offset=".72" stop-color="#ffc333"/><stop offset="1" stop-color="#ef940e"/>
+  </linearGradient>
+  <path id="palmShape" d="M-39 12C-40 1 -43 -12 -44 -24C-45 -34 -33 -36 -31 -26L-27 -7C-26 -3 -24 -4 -24 -7L-28 -40C-29 -52 -15 -53 -14 -42L-11 -12C-10.7 -8 -8.3 -8 -8.3 -12L-9 -50C-9 -62 6 -62 6 -50L6 -11C6 -7 8.4 -7 8.7 -11L11 -42C12 -53 26 -52 25 -40L23 -7C22 5 28 6 33 1C39 -5 44 -7 49 -5C55 -3 56 5 52 6C39 11 37 17 30 27C21 41 16 49 -5 49C-30 49 -37 35 -39 12Z"/>
+  <symbol id="palm" viewBox="0 0 100 100" overflow="visible">
+    <g transform="translate(50 53) rotate(-17) scale(.83)">
+      <use href="#palmShape" stroke="#d8850f" stroke-linejoin="round" stroke-width="2.9" fill="url(#goldPalm)"/>
+      <g fill="url(#goldFinger)">
+        <path d="M-44 -24C-45 -34 -33 -36 -31 -26L-27 -7Q-26 5 -41 0Z"/>
+        <path d="M-24 -7L-28 -40C-29 -52 -15 -53 -14 -42L-11 -12Q-14 0 -24 -7Z"/>
+        <path d="M-8.3 -12L-9 -50C-9 -62 6 -62 6 -50L6 -11Q0 -1 -8.3 -12Z"/>
+        <path d="M8.7 -11L11 -42C12 -53 26 -52 25 -40L23 -7Q16 0 8.7 -11Z"/>
+      </g>
+      <path d="M12 43C21 38 26 33 32 24C38 14 43 9 52 6C56 4 55 -3 49 -5C41 -8 33 2 27 5Q11 16 12 43" fill="url(#pinchGold)"/>
+      <g fill="url(#softShine)">
+        <ellipse cx="-10" cy="-3" rx="39" ry="18"/>
+        <ellipse cx="-22" cy="21" rx="18" ry="25" transform="rotate(-28 -22 21)"/>
+        <ellipse cx="17" cy="21" rx="15" ry="27" transform="rotate(36 17 21)"/>
+      </g>
+      <path d="M-41 -23Q-41 -29 -37 -29M-25 -40Q-25 -46 -21 -46M-6 -49Q-6 -55 -1 -55M14 -41Q15 -46 19 -46M36 2Q41 -3 46 -2" stroke="#ffeda1" opacity=".77" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </g>
+  </symbol>
+  <linearGradient id="knuckles" x2=".2" y2="1">
+    <stop stop-color="#b96b0b"/><stop offset=".5" stop-color="#ed9a16"/><stop offset="1" stop-color="#c47309"/>
+  </linearGradient>
+  <linearGradient id="indexPad" x2="0" y2="1">
+    <stop stop-color="#ffcb38"/><stop offset=".44" stop-color="#ffdf62"/><stop offset=".72" stop-color="#ffc02c"/><stop offset="1" stop-color="#eb8e10"/>
+  </linearGradient>
+  <radialGradient id="thumbPad" cx=".67" cy=".28" r=".78">
+    <stop stop-color="#ffdf57"/><stop offset=".54" stop-color="#ffca35"/><stop offset=".84" stop-color="#ffb124"/><stop offset="1" stop-color="#e5870d"/>
+  </radialGradient>
+  <symbol id="pinch" viewBox="0 0 100 100" overflow="visible">
+    <g transform="rotate(7 50 50)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 33C27 39 30 49 36 54L55 56L54 32Z" fill="url(#knuckles)" stroke="#d37c0c" stroke-width="1.6"/>
+      <path d="M40 38Q39 45 42 49M48 38Q46 44 49 50" fill="none" stroke="#ad5e09" stroke-width="2" opacity=".6"/>
+      <path id="pinchShape" d="M94 70C92 76 86 84 80 85Q70 77 65 76C57 74 53 77 44 73L17 60C12 57 8 54 10 50C12 46 16 46 21 48C31 51 45 54 51 51Q54 49 49 42C38 41 30 39 21 39L12 39C5 39 1 36 2 32C3 28 7 27 13 27C29 27 39 24 49 22Q56 20 60 25C68 32 74 42 80 52Q84 59 94 66Q96 68 94 70Z" fill="url(#thumbPad)" stroke="#d88310" stroke-width="2.1"/>
+      <path d="M49 42C38 41 30 39 21 39H12C6 39 2 36 2.6 32C3.5 29 7 28 13 28C29 28 40 25 49 23Q55 21 59 25Q64 31 59 37Q54 42 49 42Z" fill="url(#indexPad)"/>
+      <path d="M16 47Q32 53 47 52Q53 52 52 47L49 42Q56 43 56 49Q55 55 45 55Q30 54 16 47Z" fill="#e18b11" opacity=".62"/>
+      <ellipse cx="64" cy="51" rx="18" ry="31" transform="rotate(-31 64 51)" fill="url(#softShine)"/>
+      <path d="M7 32Q9 30 15 30Q32 30 46 26M14 51Q16 49 21 51L29 54M55 25Q59 26 65 34" fill="none" stroke="#fff5b8" stroke-width="2.5" opacity=".74"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+<main id="game">
+  <div class="dots"></div>
+  <svg class="scenery" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1440 300">
+    <defs>
+      <linearGradient id="sorbet" x2="0" y2="1">
+        <stop stop-color="#ffc7c8"/><stop offset="1" stop-color="#ffb5c1"/>
+      </linearGradient>
+      <pattern id="sugar" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+        <circle cx="5" cy="5" r="2.3" fill="white" opacity=".34"/>
+      </pattern>
+    </defs>
+    <path fill="#fff1eb" opacity=".84" d="M0 56C228 65 291 268 694 235C1049 206 1166 32 1440 46V300H0Z"/>
+    <path id="wave" d="M0 65C228 74 291 274 694 241C1049 212 1166 41 1440 55V300H0Z" fill="url(#sorbet)"/>
+    <path d="M0 136C249 258 375 122 650 169C1023 233 1244 290 1440 158V300H0Z" fill="#ffdee0" opacity=".74"/>
+    <path d="M0 136C249 258 375 122 650 169C1023 233 1244 290 1440 158V300H0Z" fill="url(#sugar)"/>
+  </svg>
+  <header>
+    <h1 aria-label="蜜桃拍拍！">
+      <svg class="brand" aria-hidden="true" viewBox="0 0 280 77">
+        <g id="peachFace" transform="translate(3 2)">
+          <g stroke="#fff" stroke-width="8" stroke-linejoin="round">
+            <path d="M34 26Q14 28 11 5Q31 6 34 26Q31 4 57 3Q55 24 34 26Z"/>
+            <path d="M34 24C6 8 -11 48 28 67Q35 71 40 67C78 50 69 9 34 24Z"/>
+          </g>
+          <path fill="#5abc77" d="M33 26Q14 28 11 5Q31 6 33 26"/>
+          <path fill="#84cf68" d="M33 24Q31 4 57 3Q55 24 33 24"/>
+          <path d="M33 25L47 12" stroke="#54b96d" stroke-width="3" stroke-linecap="round"/>
+          <path fill="url(#blush)" d="M34 24C6 8 -11 48 28 67Q35 71 40 67C78 50 69 9 34 24Z"/>
+          <path d="M11 36Q12 29 19 28" fill="none" stroke="white" stroke-width="4.8" stroke-linecap="round"/>
+          <path d="M22 42V45M43 42L47 44L43 46M30 47Q33 51 36 47" fill="none" stroke="#772f40" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 49L21 50M46 50L51 49" stroke="#ffbdad" stroke-width="3.8" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(74 62) skewX(-8)" stroke-linejoin="round" font-size="46" font-weight="720" letter-spacing="1" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+          <text id="title" stroke="white" stroke-width="13" fill="white">蜜桃拍拍</text>
+          <text stroke="#df395c" stroke-width=".55" fill="#df395c" y="1.2">蜜桃拍拍</text>
+          <text stroke="url(#logoFill)" stroke-width=".6" fill="url(#logoFill)">蜜桃拍拍</text>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <path d="M262 17l7-12M272 25l11-4" stroke="white" stroke-width="12"/>
+          <path d="M262 17l7-12M272 25l11-4" stroke="#ff8c57" stroke-width="6.3"/>
+        </g>
+      </svg>
+    </h1>
+    <div class="actions">
+      <button class="control" id="sound" title="关闭音效" aria-label="音效" aria-pressed="true">
+        <svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.65" stroke-linecap="round">
+          <path fill="currentColor" stroke="none" d="M3.5 9H7l6-5c1.4-1.1 2.7-.4 2.7 1.2v17.6c0 1.6-1.3 2.3-2.7 1.2l-6-5H3.5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"/>
+          <path class="waves" d="M19 10q3.3 4 0 8M22.8 6.4q6.7 7.6 0 15.2"/>
+          <path class="muted" d="M19.5 11l6.1 6.1m0-6.1-6.1 6.1"/>
+        </svg>
+      </button>
+      <button class="control" id="reset" aria-label="重置游戏" title="重置游戏">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="3.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 4.9v6.3h6.4M4.4 11.1a10 10 0 1 1 .8 8.1"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <div class="score">
+    <div class="number">
+      <svg viewBox="0 0 34 46" aria-hidden="true"><use href="#lines"/></svg>
+      <output id="hits" aria-label="拍打次数">0</output>
+      <svg viewBox="0 0 34 46" aria-hidden="true"><use href="#lines"/></svg>
+    </div>
+    <span>拍打次数</span>
+  </div>
+  <div id="arena" role="button" tabindex="0" aria-label="拍打蜜桃，滑过蜜桃或使用空格键">
+    <div id="shadow"></div>
+    <div class="deco" aria-hidden="true">
+      <svg class="float h1" viewBox="0 0 54 50"><use href="#love"/></svg>
+      <svg class="float h2" viewBox="0 0 54 50"><use href="#love"/></svg>
+      <svg class="float s1" viewBox="0 0 34 42" color="#ffbe4c"><use href="#shine"/></svg>
+      <svg class="float s2" viewBox="0 0 34 42" color="white"><use href="#shine"/></svg>
+      <svg class="float s3" viewBox="0 0 34 42" color="#ffbe4c"><use href="#shine"/></svg>
+      <svg class="float s4" viewBox="0 0 34 42" color="white"><use href="#shine"/></svg>
+      <svg class="float s5" viewBox="0 0 34 42" color="white"><use href="#shine"/></svg>
+      <svg class="float s6" viewBox="0 0 34 42" color="white"><use href="#shine"/></svg>
+    </div>
+    <svg id="crown" viewBox="106 58 700 700" aria-hidden="true">
+      <defs>
+        <linearGradient id="stem" x1="0" y1=".3" x2="1" y2=".15">
+          <stop stop-color="#cf9c79"/><stop offset=".36" stop-color="#97674b"/><stop offset=".72" stop-color="#754935"/><stop offset="1" stop-color="#563528"/>
+        </linearGradient>
+        <linearGradient id="leaf" x1="0" y1=".22" x2="1" y2=".53">
+          <stop stop-color="#799606"/><stop offset=".28" stop-color="#6a8706"/><stop offset=".64" stop-color="#4c6806"/><stop offset="1" stop-color="#213300"/>
+        </linearGradient>
+        <linearGradient id="under" x2=".13" y2="1">
+          <stop stop-color="#626c0d"/><stop offset=".6" stop-color="#3e4804"/><stop offset="1" stop-color="#272903"/>
+        </linearGradient>
+        <linearGradient id="vein">
+          <stop stop-color="#8ebf07"/><stop offset=".5" stop-color="#598504"/><stop offset="1" stop-color="#283704"/>
+        </linearGradient>
+        <linearGradient id="leafR" x1=".04" y1=".5" x2="1" y2=".3">
+          <stop stop-color="#131409"/><stop offset=".24" stop-color="#354704"/><stop offset=".63" stop-color="#5e7c06"/><stop offset="1" stop-color="#6a8f07"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#under)" d="M145 129Q252 143 358 147Q268 151 202 184Q160 175 145 129Z"/>
+      <path fill="url(#leaf)" d="M145 129C202 78 365 68 443 155C345 128 233 162 145 129Z"/>
+      <path fill="url(#vein)" d="M145 129C224 151 340 120 443 155C364 134 222 164 145 129Z"/>
+      <path fill="url(#leafR)" d="M469 165C517 106 606 94 689 126C731 142 765 178 768 212Q767 218 744 215C684 153 559 126 469 165Z"/>
+      <path fill="#3b5204" d="M470 165C544 127 684 149 745 211Q764 215 768 212Q766 219 743 215C681 156 553 128 470 165Z"/>
+      <path fill="url(#stem)" d="M458 168C448 142 446 110 442 79Q439 65 461 62Q478 61 484 74C454 105 467 146 473 168L469 184Z"/>
+      <path fill="#dbaf8d" opacity=".48" d="M442 77Q460 64 484 74Q480 62 462 62Q447 64 442 77Z"/>
+    </svg>
+    <canvas id="peach"></canvas>
+  </div>
+  <div class="hint" aria-hidden="true">
+    <svg viewBox="0 0 34 27" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 4h8M6 1 2.5 4 6 7M23 4h8m-3-3 3.5 3L28 7"/>
+      <path d="M15 16V6a2 2 0 1 1 4 0v6c1-2.5 4-1.6 4 .7 1.4-2.1 3.6-.8 3.6 1.2 1.4-1.8 3.7-.6 3.5 1.8-.2 4.3-1.3 6.6-3 9.3H16c-2.6-3.7-4.7-5-6.6-8.1-1.1-1.9.9-3.7 2.5-2.6L15 17Z" fill="#fff7f1" transform="translate(-3)"/>
+    </svg>
+    <span class="mouse hitHint">按住鼠标，划过蜜桃</span>
+    <span class="touch hitHint">用手指划过蜜桃</span>
+    <span class="pullHint" id="pullHint">按住蜜桃拖动，松手回弹</span>
+  </div>
+  <div id="tools" role="group" aria-label="互动工具">
+    <div id="kit"></div>
+    <div id="pinchPanel" role="group" aria-label="捏捏、马桶吸、抖抖和亲亲"></div>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <svg id="cord" width="100%" height="100%" aria-hidden="true">
+    <g id="leatherCord">
+      <path id="lash" fill="url(#leather)" stroke="#522516" stroke-width="1.6" stroke-linejoin="round"/>
+      <path id="gloss" fill="none" stroke="#efae6c" stroke-linecap="round"/>
+      <path id="tassel" d="M-1 0Q6 1 16 -2M-1 0Q8 -1 12 3" fill="none" stroke="#643323" stroke-width="1.75" stroke-linecap="round"/>
+      <use id="handle" href="#grip"/>
+    </g>
+    <g id="dataCord" fill="none" stroke-linecap="round">
+      <path id="wirePath" stroke="#788caf" stroke-width="8.8em"/>
+      <path id="coat" stroke="#d1e0f8" stroke-width="7em" transform="translate(0 -.6)"/>
+      <path id="sheen" stroke="#fff" stroke-width="4.6em" transform="translate(0 -1.6)"/>
+      <use id="usbStart" href="#usb"/>
+      <use id="usbEnd" href="#plug"/>
+    </g>
+    <g id="beltCord" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#462322" stroke-width="17em">
+      <path id="band"/>
+      <use href="#band" stroke="#964624" stroke-width="14.5em"/>
+      <use href="#band" stroke="#f5b067" stroke-width="11.5em" stroke-dasharray="2.5em 3em" stroke-linecap="butt"/>
+      <use href="#band" stroke="#a95832" stroke-width="9em"/>
+      <path id="eyelets" stroke="#461f19" stroke-width="3em" stroke-dasharray=".2em 10em"/>
+      <use id="beltGrip" href="#buckle"/>
+    </g>
+  </svg>
+  <svg id="striker" viewBox="0 0 100 100" aria-hidden="true"><use href="#palm"/></svg>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tools = {palm:'手掌', whip:'鞭子', swatter:'苍蝇拍', cable:'数据线', slipper:'拖鞋',
+  belt:'腰带', stick:'木棍', stun:'电棍', sausage:'红肠', duster:'鸡毛掸子',
+  pinch:'捏捏', plunger:'马桶吸', shake:'抖抖', kiss:'亲亲'};
+const game=$('game'), arena=$('arena'), hits=$('hits'), striker=$('striker');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let tool='palm', score=0;
+const slapLabel=arena.getAttribute('aria-label');
+function canPull(id=tool){return id==='pinch'||id==='plunger'||id==='kiss'}
+for(const [id,name] of Object.entries(tools)){
+  const btn=document.createElement('button');
+  btn.className='tool';
+  btn.innerHTML='<svg class="icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#'+id+'"/></svg>'+name+'<svg class="check" viewBox="0 0 26 26" aria-hidden="true"><use href="#ok"/></svg>';
+  $(canPull(id)||id==='shake'?'pinchPanel':'kit').append(btn);
+  if(id==='shake'){btn.onclick=shakeFruit;continue}
+  btn.setAttribute('aria-pressed',id===tool);
+  btn.onclick=()=>{
+    $('tools').querySelector('[aria-pressed=true]').setAttribute('aria-pressed',false);
+    btn.setAttribute('aria-pressed',true);
+    finish();dropCord();pose=null;striker.style.opacity=0;
+    tool=id;
+    game.classList.toggle('pinching',canPull());
+    $('pullHint').textContent=id==='kiss'?'按住亲亲，拖动蜜桃，松开留吻痕':
+      id==='plunger'?'按住吸附，拖动蜜桃，松开回弹':'按住蜜桃拖动，松手回弹';
+    arena.setAttribute('aria-label',canPull()?name+'，按住或用方向键拖动蜜桃，'+(id==='kiss'?'松开留下吻痕':'松开回弹'):slapLabel);
+    striker.firstElementChild.setAttribute('href',id==='plunger'?'#cupFront':'#'+id);
+    unlock();
+  };
+}
+const tray=$('tools');
+function trayEdges(){
+  tray.classList.toggle('moreLeft',tray.scrollLeft>1);
+  tray.classList.toggle('moreRight',tray.scrollLeft+tray.clientWidth<tray.scrollWidth-1);
+}
+tray.addEventListener('scroll',trayEdges);
+tray.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.shiftKey||e.deltaX||tray.scrollWidth<=tray.clientWidth)return;
+  e.preventDefault();
+  tray.scrollLeft+=e.deltaY*(e.deltaMode?32:1);
+},{passive:false});
+// 触屏用原生滑动。鼠标开始横拖后由底栏接管，松开不会点到原按钮。
+let slide=null;
+tray.onpointerdown=e=>{
+  if(e.pointerType==='mouse'&&e.button===0&&tray.scrollWidth>tray.clientWidth)
+    slide={id:e.pointerId,x:e.clientX,left:tray.scrollLeft};
+};
+tray.onpointermove=e=>{
+  if(slide?.id!==e.pointerId||!(e.buttons&1))return;
+  const dx=e.clientX-slide.x;
+  if(!tray.hasPointerCapture(e.pointerId)){
+    if(Math.abs(dx)<6)return;
+    tray.setPointerCapture(e.pointerId);
+  }
+  tray.scrollLeft=slide.left-dx;
+};
+for(const evt of ['pointerup','pointercancel','blur'])window.addEventListener(evt,()=>{slide=null});
+const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+const S=1400, fx=$('fx'), ink=fx.getContext('2d');
+const outside='M465 170 C447 157 414 153 377 154 C298 154 229 163 182 210 C136 258 112 323 112 401 C112 486 151 553 204 604 C281 678 389 754 456 754 ';
+const outline=[
+  outside+'C490 752 520 665 541 585 C558 519 566 455 565 393 C564 306 540 206 465 170Z',
+  outside+'C528 754 632 685 709 606 C770 546 800 470 798 395 C796 265 715 172 611 158 C568 152 496 153 465 170Z'
+];
+const seamX=new Float32Array(S);
+// 每行给出高度、沟底横坐标和两瓣由左到右的色阶。
+const tones=[
+ [154,457,'ffcaac ffc498 ffbe8e ffc497 ffe1bb','ffc79e ffc09f ffbf95 ffc19a ffcbab ffe2c1'],
+ [187,497,'ffc0a6 ffa267 ffad70 ffaf71 ffc390','ed9057 f29a61 fe9c61 fea26a ffb27f ffdfb6'],
+ [260,544,'f5b19d fc814b fd8e4e ffb16b feae72','ef7940 f18143 fba969 ffa567 fa884c ffd8b0'],
+ [365,570,'ec998d ee5c35 f16d39 f9a760 fba360','d35c2a de682f fb9655 fc9655 f57646 fbd1b4'],
+ [462,571,'e3948a e14b30 df542c ed8a48 f28448','b94a23 c65426 f5773b f37c42 ec683e f9c5a8'],
+ [552,559,'db8d87 cc3823 cf3d22 d96533 df703b','9f3818 b03b16 df5628 e16434 da5433 e3886b'],
+ [625,542,'cc7d75 bf3622 bf321d cb5026 cb572e','972c12 a92f12 c8421e d0532e c55137 e5a492'],
+ [685,517,'b9655e b33829 b63921 be3e20 ba361b','a12b15 aa341c b3432e b34b3b ae4c3e d19488'],
+ [727,491,'ae645a ac5243 b24532 b63c23 b2331d','ae2d19 af3620 a84535 a85141 a95d50 bb8277'],
+ [755,460,'b88079 b56c63 af4d41 ad4430 aa3623','a73420 a83826 a33d30 a54a39 ac6155 bb847a']
+].map(([y,x,a,b])=>[y,x,...(a+' '+b).split(' ').flatMap(s=>s.match(/../g).map(h=>parseInt(h,16)))]);
+function palette(y){
+  let i=0;
+  while(i<tones.length-2&&y>tones[i+1][0])i++;
+  const a=tones[i], b=tones[i+1], prev=tones[Math.max(0,i-1)],next=tones[Math.min(i+2,tones.length-1)];
+  const h=b[0]-a[0], t=clamp((y-a[0])/h,0,1);
+  return a.map((v,k)=>{
+    const d0=(b[k]-prev[k])*h/(b[0]-prev[0]),d1=(next[k]-v)*h/(next[0]-a[0]);
+    return v+t*(d0+t*(3*(b[k]-v)-2*d0-d1+t*(2*(v-b[k])+d0+d1)));
+  });
+}
+function surface(){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=S;
+  return canvas.getContext('2d',{willReadFrequently:true});
+}
+function drawLobe(id){
+  const c=surface(), left=id===0;
+  c.setTransform(2,0,0,2,-212,-116);
+  c.fill(new Path2D(outline[id]));
+  c.resetTransform();
+  const image=c.getImageData(0,0,S,S), data=image.data;
+  // 曲线遮罩保留亚像素覆盖率，内侧暗部跟随弯曲的接缝。
+  for(let j=190;j<S;j++){
+    const base=j*S;
+    let lo=0,hi=S-1;
+    while(lo<S&&!data[4*(base+lo)+3])lo++;
+    if(lo===S)continue;
+    while(!data[4*(base+hi)+3])hi--;
+    if(left)seamX[j]=hi/S;
+    const y=j/2+58, colors=palette(y), seam=(colors[1]-106)*2;
+    const width=hi-lo, span=Math.max(1,hi-seam);
+    const stops=left?[lo,lo+width*.27,lo+width*.45,lo+width*.84,hi]:
+      [seam,seam+span*.045,seam+span*.21,seam+span*.44,seam+span*.775,hi];
+    const highlight=clamp((305-y)/130,0,1);
+    let k=0;
+    for(let i=lo;i<=hi;i++){
+      while(k<stops.length-2&&i>stops[k+1])k++;
+      const start=(left?2:17)+3*k;
+      const t=clamp((i-stops[k])/Math.max(stops[k+1]-stops[k],1),0,1);
+      const u=t*(1+.58*(1-t)*(2*t-1));
+      const edge=left?hi-i:i-seam;
+      const rim=left?Math.exp(-edge/9)*(.07+.29*highlight):clamp(-edge/75,0,.42);
+      const grain=(Math.random()+Math.random()-1)*10;
+      for(let a=0;a<3;a++){
+        const color=colors[start+a]*(1-u)+colors[start+a+3]*u;
+        data[(base+i)*4+a]=color+(255-color)*rim+grain;
+      }
+    }
+  }
+  c.putImageData(image,0,0);
+  return c;
+}
+// 整个外轮廓一次填满，中央的色差只表达深度。
+const original=drawLobe(1),paint=surface(),view=$('peach').getContext('2d');
+original.globalCompositeOperation='source-atop';
+original.drawImage(drawLobe(0).canvas,0,0);
+const clean=new Uint32Array(original.getImageData(0,0,S,S).data.buffer);
+let texture=clean,frame,dest,originBox,side,dpr,cellPixels;
+const bodyMotion={x:0,y:0,vx:0,vy:0};
+const box={
+  get left(){return originBox.left+bodyMotion.x*side},
+  get top(){return originBox.top+bodyMotion.y*side}
+};
+function positionFruit(){
+  const {x,y}=bodyMotion;
+  const shift=x||y?'translate('+x*side+'px,'+y*side+'px)':'';
+  view.canvas.style.transform=shift;
+  $('crown').style.transform=shift?shift+' rotate('+(x*72)+'deg)':'';
+  $('shadow').style.transform=shift?'translateX('+x*side*.85+'px) scale('+(1+y*1.8)+')':'';
+}
+function resize(){
+  trayEdges();
+  originBox=arena.getBoundingClientRect();
+  side=originBox.width; dpr=Math.min(devicePixelRatio,3);
+  positionFruit();
+  const density=Math.min(dpr,2);
+  fx.width=Math.round(game.clientWidth*density);
+  fx.height=Math.round(game.clientHeight*density);
+  ink.setTransform(density,0,0,density,0,0);
+  cellPixels=clamp(Math.ceil(side*dpr*1.1/40),11,36);
+  const n=cells*cellPixels;
+  view.canvas.width=view.canvas.height=n;
+  frame=view.createImageData(n,n);
+  dest=new Uint32Array(frame.data.buffer);
+  deform();
+}
+// 左右两片弹簧网格各自储存逆向位移和凹陷深度，单位为桃子直径。
+const cells=56,row=cells+1,count=row*row,spacing=1/40,pad=.2,dt=1/120;
+const field=()=>new Float32Array(count);
+const lobes=[0,1].map(()=>({ux:field(),uy:field(),z:field(),vx:field(),vy:field(),vz:field(),pinched:false}));
+const ux=field(),uy=field(),z=field(),light=field();
+const owner=[],freedom=field(),anchor=field(),distanceToSeam=field(),lagWeight=field();
+function seamAt(y){return seamX[clamp(y*S|0,225,1386)]}
+function softnessAt(y){
+  // 果肉从画布高度约 14% 处开始，两端向内平滑过渡到原有弹性。
+  const t=clamp(Math.min(y-.14,1-y)/.24,0,1);
+  return .22+.78*t*t*(3-2*t);
+}
+for(let j=1;j<cells;j++){
+  const y=j*spacing-pad,seam=seamAt(y),softness=softnessAt(y);
+  // 留出相邻行的插值宽度，弯曲的中缝也不会带动另一侧。
+  const left=Math.min(seam,seamAt(y-spacing),seamAt(y+spacing));
+  const right=Math.max(seam,seamAt(y-spacing),seamAt(y+spacing));
+  for(let i=1;i<cells;i++){
+    const x=i*spacing-pad,k=j*row+i;
+    owner[k]=lobes[x<seam?0:1];
+    distanceToSeam[k]=Math.abs(x-seam);
+    const t=clamp((Math.max(left-x,x-right)-.029)/.11,0,1);
+    freedom[k]=t*t*(3-2*t)*softness;
+    anchor[k]=Math.exp(-((x-.515)**2+(y-.16)**2)/.021);
+    const center=x<seam?.31:.80;
+    lagWeight[k]=(1-anchor[k])*(.27+.45*Math.exp(-((x-center)**2+(y-.61)**2)/.11));
+  }
+}
+let movingUntil=0,lastStep=0,activeShake=null;
+function shakeFruit(){
+  if(drag||activeShake)return;
+  const now=performance.now(),horizontal=Math.random()<.5,sign=Math.random()<.5?-1:1;
+  const period=horizontal?410:375,scale=sign*(reduce.matches?.13:1);
+  if(now>=movingUntil)lastStep=now;
+  for(const l of lobes)l.pinched=false;
+  activeShake={start:now,period,dx:horizontal?.056*scale:0,dy:horizontal?0:.046*scale};
+  movingUntil=now+2*period+1250;
+  requestFrame();
+}
+function driveShake(time){
+  const b=bodyMotion,s=activeShake;
+  const turns=s?clamp((time-s.start)/s.period,0,2):0;
+  const wave=Math.sin(2*Math.PI*turns);
+  // 两个完整来回结束即接受新动作。余下的速度继续用于自然回弹。
+  if(turns>=2)activeShake=null;
+  const dvx=dt*(2100*((s?s.dx*wave:0)-b.x)-68*b.vx);
+  const dvy=dt*(2100*((s?s.dy*wave:0)-b.y)-68*b.vy);
+  b.vx+=dvx;b.vy+=dvy;
+  b.x+=dt*b.vx;b.y+=dt*b.vy;
+  // 在桃子自身的坐标系里，果肉因惯性滞后。网格存储的是逆向位移。
+  for(let j=1;j<cells;j++)for(let i=1;i<cells;i++){
+    const k=j*row+i,l=owner[k],w=lagWeight[k];
+    l.vx[k]+=w*dvx;
+    l.vy[k]+=w*dvy;
+    l.vz[k]+=.6*w*((i*spacing-pad-.5)*dvx+(j*spacing-pad-.55)*dvy);
+  }
+}
+function impulse(l,x,y,dx,dy,power,radius,now){
+  l.pinched=false;
+  if(now>=movingUntil)lastStep=now;
+  movingUntil=now+1250;
+  const force=power*softnessAt(y)*(reduce.matches?.19:1);
+  for(let j=1;j<cells;j++)for(let i=1;i<cells;i++){
+    const k=j*row+i,a=i*spacing-pad-x,b=j*spacing-pad-y,r2=a*a+b*b;
+    const local=Math.exp(-r2/(2*radius*radius)),broad=Math.exp(-r2/.22);
+    const pull=.12+broad*1.08+.32*local, squeeze=(a*dx+b*dy)*broad*1.65;
+    const f=force*(1-.9*anchor[k]);
+    l.vx[k]=clamp(l.vx[k]+f*(dx*(squeeze-pull)+a*(8.2*local-1.1*broad)),-3,3);
+    l.vy[k]=clamp(l.vy[k]+f*(dy*(squeeze-pull)+b*(8.2*local-1.1*broad)-.16*broad),-3,3);
+    l.vz[k]=clamp(l.vz[k]+f*(local*1.36-broad*.21),-1.8,2);
+  }
+}
+// 固定捏住的材质点，远离起点后逐渐加大阻力。
+function beginPinch(id,point){
+  activeShake=null;
+  const {lobe,u,v,px:x,py:y}=point,now=performance.now();
+  const sign=lobe===lobes[0]?-1:1;
+  const suction=tool==='plunger',kiss=tool==='kiss';
+  const baseX=suction||kiss?u:seamAt(v)+sign*Math.max(.095,Math.abs(u-seamAt(v)));
+  lobe.pinched=true;
+  drag={id,x,y,grip:{lobe,u:baseX,v,x,y,sign,dx:0,dy:0,vx:0,vy:0,time:now,suction,kiss}};
+  if(suction||kiss){
+    unlock();
+    pose={x,y,grip:drag.grip,start:now};
+  }
+  if(now>=movingUntil)lastStep=now;
+  movingUntil=now+1250;
+  game.classList.add('dragging');
+  requestFrame();
+}
+function movePinch(x,y){
+  const g=drag.grip;
+  let dx=(x-g.x)/side,dy=(y-g.y)/side;
+  const distance=Math.hypot(dx,dy),limit=1/6;
+  const shrink=distance?softnessAt(g.v)*limit*Math.tanh(distance/limit)/distance:1;
+  dx*=shrink;dy*=shrink;
+  const gap=(g.u+dx-seamAt(g.v+dy))*g.sign;
+  if(gap<.085)dx=clamp(dx+g.sign*(.085-gap),Math.min(0,dx),Math.max(0,dx));
+  const now=performance.now(),elapsed=Math.max(8,now-g.time)/1000;
+  if(dx!==g.dx||dy!==g.dy){
+    g.vx=clamp((dx-g.dx)/elapsed,-2,2);g.vy=clamp((dy-g.dy)/elapsed,-2,2);
+    g.dx=dx;g.dy=dy;g.time=now;
+  }
+  drag.x=x;drag.y=y;
+  movingUntil=now+1250;
+  requestFrame();
+}
+function pinchConstraint(g,release){
+  const {lobe:l,dx,dy}=g,px=g.u+dx,py=g.v+dy,d=Math.hypot(dx,dy);
+  const tx=d?dx/d:1,ty=d?dy/d:0;
+  const along=1/(.235+.44*d)**2,across=1/(.21+.13*d)**2;
+  const inertia=release&&!reduce.matches?clamp(1-(performance.now()-g.time)/80,0,1)*.18:0;
+  for(let j=1;j<cells;j++)for(let i=1;i<cells;i++){
+    const k=j*row+i;
+    if(owner[k]!==l)continue;
+    const x=i*spacing-pad-px,y=j*spacing-pad-py;
+    const f=Math.exp(-((x*tx+y*ty)**2*along+(y*tx-x*ty)**2*across));
+    if(f<.002)continue;
+    const tight=Math.exp(-(x*x+y*y)/.012),grip=f*.96;
+    let depth,squeeze;
+    if(g.suction){
+      // 杯沿环形压低，杯内的果肉随拉力隆起。
+      const rim=Math.exp(-((Math.hypot(x,y)-.125)**2)/.0016);
+      depth=.033*rim-(.04+.13*d)*tight;
+      squeeze=.13*tight;
+    }else if(g.kiss){
+      depth=.032*Math.exp(-(x*x+3*y*y)/.011)-.12*d*tight;
+      squeeze=.09*tight;
+    }else{
+      const dent=Math.exp(-((Math.abs(x)-.074)**2+1.2*y*y)/.003);
+      depth=.032*dent-.023*tight;
+      squeeze=.21*tight;
+    }
+    l.ux[k]+=(-dx*f+x*squeeze-l.ux[k])*grip;
+    l.uy[k]+=(-dy*f+y*(g.suction?squeeze:.08*tight)-l.uy[k])*grip;
+    l.z[k]+=(depth-l.z[k])*grip;
+    l.vx[k]=l.vx[k]*(1-grip)-inertia*g.vx*f;
+    l.vy[k]=l.vy[k]*(1-grip)-inertia*g.vy*f;
+    l.vz[k]*=1-grip;
+  }
+}
+function spring(p,v,tension,stiffness,decay){
+  for(let y=1;y<cells;y++){
+    const end=y*row+cells;
+    for(let k=y*row+1;k<end;k++){
+      const lap=p[k-1]+p[k+1]+p[k-row]+p[k+row]-4*p[k];
+      v[k]=(v[k]+dt*(tension*lap-(stiffness+anchor[k]*1550)*p[k]))*(decay-.08*anchor[k]);
+    }
+  }
+  for(let k=row;k<count-row;k++)p[k]+=dt*v[k];
+}
+function integrate(now){
+  lastStep=Math.max(lastStep,now-90);
+  const shifting=activeShake||bodyMotion.x||bodyMotion.y;
+  while(lastStep+dt*1000<=now){
+    if(shifting)driveShake(lastStep+dt*1000);
+    for(const l of lobes){
+      // 只在松手后加快回弹，捏住时保持原来的阻力。
+      const bounce=l.pinched&&l!==drag?.grip?.lobe&&!reduce.matches;
+      const damping=bounce?.02:l.pinched?.08:0;
+      spring(l.ux,l.vx,1580,bounce?442:222,.935-damping);
+      spring(l.uy,l.vy,1580,bounce?488:268,.935-damping);
+      spring(l.z,l.vz,2450,473,.921-damping);
+    }
+    if(drag?.grip)pinchConstraint(drag.grip,false);
+    lastStep+=dt*1000;
+  }
+  if(shifting)positionFruit();
+  // 两瓣各自回弹。中缝固定在同一张连续表面上，阻止位移和光照越界。
+  for(let j=1;j<cells;j++)for(let i=1;i<cells;i++){
+    const k=j*row+i,l=owner[k],w=freedom[k];
+    let dx=l.ux[k]*w,dy=l.uy[k]*w;
+    const y=j*spacing-pad,sign=l===lobes[0]?-1:1;
+    const towards=(seamAt(y+dy)-seamAt(y)-dx)*sign;
+    const cap=distanceToSeam[k]*.87;
+    if(towards>cap)dx+=sign*(towards-cap);
+    ux[k]=dx;uy[k]=dy;z[k]=l.z[k]*w;
+  }
+}
+function rest(){
+  activeShake=null;
+  if(bodyMotion.x||bodyMotion.y){
+    bodyMotion.x=bodyMotion.y=bodyMotion.vx=bodyMotion.vy=0;
+    positionFruit();
+  }
+  for(const l of lobes)for(const a of [l.ux,l.uy,l.z,l.vx,l.vy,l.vz])a.fill(0);
+  ux.fill(0);uy.fill(0);z.fill(0);
+  movingUntil=0;
+}
+function surfaceAt(x,y){
+  const u=clamp((x+pad)/spacing,0,cells-.001),v=clamp((y+pad)/spacing,0,cells-.001);
+  const i=u|0,j=v|0,k=j*row+i;
+  function sample(p){
+    const a=p[k]+(p[k+1]-p[k])*(u-i), b=p[k+row]+(p[k+row+1]-p[k+row])*(u-i);
+    return a+(b-a)*(v-j);
+  }
+  return [x+sample(ux),y+sample(uy)];
+}
+// 两个颜色通道同时线性插值，透明边缘单独计算覆盖率，避免黑边。
+function blend(a,b,t){
+  const mask=0x00ff00ff;
+  const rb=((a&mask)*(256-t)+(b&mask)*t+0x800080)>>>8;
+  const ga=((a>>>8&mask)*(256-t)+(b>>>8&mask)*t+0x800080);
+  return rb&mask|ga&0xff00ff00;
+}
+function texel(p,x,y){
+  const i=(y|0)*S+(x|0),a=p[i],b=p[i+1],c=p[i+S],d=p[i+S+1];
+  if(!(a|b|c|d))return 0;
+  const u=(x-(x|0))*256|0,v=(y-(y|0))*256|0;
+  if((a&b&c&d)>>>24===255)return blend(blend(a,b,u),blend(c,d,u),v);
+  const alpha=(((a>>>24)*(256-u)+(b>>>24)*u)*(256-v)+((c>>>24)*(256-u)+(d>>>24)*u)*v+32768)>>>16;
+  return (Math.max(a,b,c,d)&0xffffff)|(alpha<<24);
+}
+function deform(){
+  const pixels=texture;
+  const n=frame.width,m=cellPixels,step=S*spacing/m;
+  for(let k=row+1;k<count-row-1;k++)light[k]=freedom[k]*((z[k+1]-z[k-1]+z[k+row]-z[k-row])*480-z[k]*185);
+  for(let y=0;y<n;y++){
+    const j=(y/m)|0,frac=y/m-j,py=(y+.5)*step-pad*S-.5;
+    let k=j*row,index=y*n;
+    let u=ux[k]+(ux[k+row]-ux[k])*frac,v=uy[k]+(uy[k+row]-uy[k])*frac,lux=light[k];
+    for(let i=0;i<cells;i++){
+      k++;
+      const nextU=ux[k]+(ux[k+row]-ux[k])*frac;
+      const nextV=uy[k]+(uy[k+row]-uy[k])*frac;
+      const nextL=light[k]+(light[k+row]-light[k])*frac;
+      const du=(nextU-u)*S/m+step,dv=(nextV-v)*S/m,dl=(nextL-lux)/m;
+      let a=(i*spacing-pad+u)*S+du*.5-.5;
+      let b=py+v*S+dv*.5,lum=lux+.5*dl;
+      for(let q=0;q<m;q++,index++,a+=du,b+=dv,lum+=dl){
+        if(a<0||b<0||a>=S-1||b>=S-1){dest[index]=0;continue}
+        const color=texel(pixels,a,b),shade=lum|0;
+        if(!shade||!color){dest[index]=color;continue}
+        const r=clamp((color&255)+shade,0,255);
+        const g=clamp(((color>>>8)&255)+shade,0,255);
+        const blue=clamp(((color>>>16)&255)+shade,0,255);
+        dest[index]=(color&0xff000000)|(blue<<16)|(g<<8)|r;
+      }
+      u=nextU;v=nextV;lux=nextL;
+    }
+  }
+  view.putImageData(frame,0,0);
+}
+const prints=[],hearts=[],sweep=[],jets=[];
+let dirty=false,hitTime=-1000;
+const holdMs=700,fadeMs=300;
+const printMask=[new Path2D(outline[0]),new Path2D(outline[1]+outline[0])];
+const palmPrint=new Path2D($('palmShape').getAttribute('d'));
+const solePrint=new Path2D($('sole').getAttribute('d'));
+const lipsPrint=new Path2D($('kissShape').getAttribute('d'));
+const bolt=new Path2D('M1 -16L-10 2H-2L-6 16 11 -4H3L9 -16Z');
+function addPrint(mark){
+  prints.push(mark);
+  if(prints.length>18)prints.shift();
+  dirty=true;
+}
+function stamp(mark,opacity,c){
+  const {x,y,angle,type,size,alpha}=mark;
+  c.save();
+  // 吸盘和吻痕可以跨过中缝，只按果肉外轮廓裁切。
+  if(type!=='plunger'&&type!=='kiss'){
+    c.setTransform(2,0,0,2,-212,-116);
+    c.clip(printMask[mark.lobe===lobes[0]?0:1],'evenodd');
+    c.resetTransform();
+  }
+  c.translate(x*S,y*S);
+  c.rotate(angle);
+  c.scale(size*S/100,size*S/100);
+  c.globalCompositeOperation='source-atop';
+  if(type==='kiss'){
+    c.globalAlpha=opacity*alpha;
+    c.fillStyle='#bd003d';
+    c.fill(lipsPrint);
+    c.clip(lipsPrint);
+    c.strokeStyle='#ff998c';
+    c.lineWidth=1;
+    c.globalAlpha*=.55;
+    c.beginPath();
+    for(let i=-8;i<=8;i++){
+      c.moveTo(i*4.3,0);c.lineTo(i*3.7,-12-6*Math.cos(i*3));
+      c.moveTo(i*4.3,3);c.lineTo(i*3.8,15+5*Math.sin(i*2));
+    }
+    c.stroke();c.restore();return;
+  }
+  const glow=c.createRadialGradient(0,0,0,0,0,66);
+  if(type==='plunger'){
+    // 对齐吸盘的橡胶边缘，中心保留果肉原色。
+    glow.addColorStop(.37,'#ffbc8400');
+    glow.addColorStop(.42,'#ffbc8480');
+    glow.addColorStop(.45,'#c81737c0');
+    glow.addColorStop(.48,'#9f0027');
+    glow.addColorStop(.51,'#c81737b0');
+    glow.addColorStop(.58,'#ed263700');
+  }else{
+    glow.addColorStop(0,'#bd003a');glow.addColorStop(.64,'#ed163f99');glow.addColorStop(1,'#f61d4500');
+  }
+  c.globalAlpha=opacity*alpha*.72;
+  c.fillStyle=glow;
+  c.fillRect(-66,-66,132,132);
+  c.globalAlpha=opacity*alpha;
+  c.strokeStyle=c.fillStyle='#ad0034';
+  c.lineJoin=c.lineCap='round';
+  if(type==='palm'){c.scale(mark.sign,1);c.fill(palmPrint)}
+  if(type==='slipper'){
+    c.scale(mark.sign,1);
+    c.lineWidth=3.6;
+    c.stroke(solePrint);
+    c.clip(solePrint);
+    c.beginPath();
+    for(let y=-43;y<=42;y+=10){
+      c.moveTo(-25,y+7);c.lineTo(0,y);c.lineTo(25,y+7);
+    }
+    c.stroke();
+  }
+  if(type==='swatter'){
+    c.lineWidth=4.2;
+    c.beginPath();c.roundRect(-37,-45,74,90,14);c.stroke();c.clip();
+    c.lineWidth=2.65;c.beginPath();
+    for(let k=-30;k<=30;k+=10){c.moveTo(k,-45);c.lineTo(k,45)}
+    for(let k=-40;k<=40;k+=10){c.moveTo(-37,k);c.lineTo(37,k)}
+    c.stroke();
+  }
+  if(type==='stick'){
+    c.beginPath();c.roundRect(-9,-53,18,106,9);c.fill();
+    c.strokeStyle='#ff9577';c.lineWidth=2.8;
+    c.stroke(new Path2D('M-4 -45Q-2 -24 -4 -6T-3 46'));
+  }
+  if(type==='stun'){
+    c.fill(bolt);
+    for(const x of [-22,22]){
+      c.beginPath();c.arc(x,0,5,0,Math.PI*2);c.fill();
+    }
+  }
+  if(type==='sausage'){
+    c.scale(mark.sign,1);c.lineWidth=29;
+    c.stroke(new Path2D('M7 -32Q-9 0 7 32'));
+  }
+  if(type==='belt'){
+    let path;
+    if(mark.trace){
+      c.resetTransform();c.scale(S,S);
+      path=new Path2D(smoothPath(mark.trace));
+    }else path=new Path2D('M-64 -8Q-12 8 64 1');
+    const w=mark.trace?.065:18;
+    c.lineWidth=w;c.stroke(path);
+    c.lineWidth=w*.68;c.strokeStyle='#f66a5c';c.stroke(path);
+    c.lineWidth=w*.14;c.strokeStyle='#a20032';c.setLineDash([w*.04,w*.62]);c.stroke(path);
+  }else if(mark.trace){
+    c.resetTransform();
+    c.scale(S,S);
+    const path=new Path2D(smoothPath(mark.trace));
+    c.lineWidth=type==='whip'?.024:.016;
+    c.stroke(path);
+    if(type==='whip'){
+      c.strokeStyle='#ff9a5a';
+      c.lineWidth=.009;c.stroke(path);
+    }
+  }else if(type==='whip'){
+    c.lineWidth=4;
+    c.stroke(new Path2D('M-85 -13Q-12 12 82 -8M-85 -5Q-12 20 82 0'));
+  }
+  else if(type==='cable'){
+    c.lineWidth=5;
+    c.stroke(new Path2D('M-67 17C-20 -36 7 29 55 -5'));
+    c.translate(59,-8);c.rotate(-.6);c.fillRect(-8,-7,18,14);c.fillRect(10,-4,7,8);
+  }
+  if(type==='duster'){
+    c.lineWidth=3.2;
+    for(let i=-2;i<=2;i++){
+      c.beginPath();c.moveTo(-51,14*i+3);c.quadraticCurveTo(-6,11*i-12,52-Math.abs(i)*7,8*i);c.stroke();
+    }
+  }
+  c.restore();
+}
+function updateTexture(now){
+  if(!dirty&&(!prints.length||now-prints[0].time<holdMs))return false;
+  dirty=false;
+  while(prints.length&&now-prints[0].time>=holdMs+fadeMs)prints.shift();
+  if(!prints.length)texture=clean;
+  else{
+    paint.clearRect(0,0,S,S);
+    paint.drawImage(original.canvas,0,0);
+    for(const mark of prints){
+      const t=clamp((now-mark.time-holdMs)/fadeMs,0,1);
+      stamp(mark,1-t*t*(3-2*t),paint);
+    }
+    texture=new Uint32Array(paint.getImageData(0,0,S,S).data.buffer);
+  }
+  return true;
+}
+const heartShape=new Path2D('M0 15C-29 -3 -10 -21 0 -10C10 -21 29 -3 0 15Z');
+const glint=new Path2D('M0 -12Q1 -2 9 0Q1 2 0 12Q-1 2 -9 0Q-1 -2 0 -12Z');
+const swoop=new Path2D('M-8 -5Q-7 -8 -5 -8');
+function burst(x,y,dx,dy,force,now){
+  const amount=reduce.matches?3:7+Math.floor(force*2);
+  for(let i=0;i<amount;i++){
+    const a=2*Math.PI*(i+Math.random()*.55)/amount;
+    const speed=(.26+Math.random()*.33)*(.75+force*.25)*(reduce.matches?.4:1);
+    hearts.push({x,y,vx:Math.cos(a)*speed+.12*dx,vy:Math.sin(a)*speed*.84-.29+.07*dy,
+      tilt:Math.random()*1.5-.75,scale:(.7+Math.random()*.68)*clamp(side/365,.77,1.28),
+      time:now,duration:550+Math.random()*365,star:i%3===2,arc:tool==='stun'&&i%3===2,
+      color:['#ff4776','#ff809c','#ffbf51','#fa345a','#fe638c','white'][i%6]});
+  }
+}
+function aimJet(jet,x,y,angle,sign,scale){
+  // 肠头位于图标旋转中心上方 55 个单位，镜像和回摆与图标同步。
+  const axis=(angle-40*sign)*Math.PI/180,len=side*.42*.55*scale;
+  jet.x=x+len*Math.sin(axis);jet.y=y-len*Math.cos(axis);
+  jet.angle=axis-sign*.28;
+}
+function drawMilk(jet,t){
+  ink.save();
+  ink.translate(jet.x,jet.y);
+  ink.scale(side,side);
+  ink.globalAlpha=clamp((.62-t)*5,0,1);
+  ink.fillStyle='#fffefa';ink.strokeStyle='#accee5';ink.lineWidth=.004;
+  ink.beginPath();
+  // 前 0.1 秒连续喷出，之后液柱拉开成大小不同的水滴。
+  for(let i=0;i<23;i++){
+    const age=t-i*.0046;
+    if(age<0)break;
+    const spread=Math.sin(i*5.2);
+    const a=jet.angle+spread*(i%4===1?.29:.046);
+    const v=jet.speed*(1-.012*i+.055*Math.cos(i*3));
+    const vx=v*Math.sin(a),vy=-v*Math.cos(a);
+    const r=(.009+.006*Math.cos(i*.8)**2)*(i%4===1?.65:1);
+    const x=vx*age,y=vy*age+2.2*age*age;
+    ink.moveTo(x,y);
+    ink.ellipse(x,y,1.5*r,r,Math.atan2(vy+4.4*age,vx),0,2*Math.PI);
+  }
+  ink.stroke();ink.fill();
+  ink.restore();
+}
+function effects(now){
+  ink.clearRect(0,0,game.clientWidth,game.clientHeight);
+  while(sweep.length&&now-sweep[0].time>=135)sweep.shift();
+  ink.lineCap='round';
+  while(jets.length&&now-jets[0].time>=620)jets.shift();
+  for(const jet of jets)drawMilk(jet,(now-jet.time)/1000);
+  for(let i=1;i<sweep.length;i++){
+    const prev=sweep[i-1],p=sweep[i];
+    const t=(1-(now-p.time)/135)*i/sweep.length;
+    ink.lineWidth=2+t*10;
+    ink.strokeStyle='rgba(255,255,255,'+t*.72+')';
+    ink.beginPath();ink.moveTo(prev.x,prev.y);ink.lineTo(p.x,p.y);ink.stroke();
+  }
+  for(let i=hearts.length-1;i>=0;i--){
+    const p=hearts[i],t=Math.max(0,(now-p.time)/p.duration);
+    if(t>=1){hearts.splice(i,1);continue}
+    const reach=1-(1-t)**3;
+    const size=p.scale*Math.min(t*7,1)*(1-t**3);
+    ink.save();
+    ink.translate(p.x+p.vx*side*reach,p.y+(p.vy*reach-t*t*.2)*side);
+    ink.rotate(p.tilt*(.4+t));
+    ink.scale(size,size);
+    ink.globalAlpha=Math.min(1,(1-t)*3.5);
+    ink.fillStyle=p.arc?'#70dfff':p.color;ink.strokeStyle='#fff';ink.lineWidth=2.3;ink.lineJoin='round';
+    const path=p.arc?bolt:p.star?glint:heartShape;
+    ink.fill(path);ink.stroke(path);
+    if(!p.star){ink.lineWidth=2.6;ink.stroke(swoop)}
+    ink.restore();
+  }
+}
+let audio,noise,master,releasePop,kissSound,audible=true;
+function unlock(){
+  if(!audible)return;
+  try{
+    if(!audio){
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if(!Context)return;
+      audio=new Context();
+      master=audio.createGain();
+      master.connect(audio.destination);
+      noise=audio.createBuffer(1,Math.ceil(audio.sampleRate*.62),audio.sampleRate);
+      const samples=noise.getChannelData(0);
+      for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+    }
+    if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{});
+  }catch{audio=null}
+}
+$('sound').onclick=()=>{
+  audible=!audible;
+  $('sound').setAttribute('aria-pressed',audible);
+  $('sound').title=audible?'关闭音效':'开启音效';
+  unlock();
+  if(master)master.gain.value=audible?1:0;
+};
+// 离线单声道采样，24 kHz、16 位小端 PCM。
+function pcmBuffer(encoded){
+  const data=new DataView(Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0)).buffer);
+  const buffer=audio.createBuffer(1,data.byteLength/2,24000);
+  const channel=buffer.getChannelData(0);
+  for(let i=0;i<channel.length;i++)channel[i]=data.getInt16(i*2,true)/32768;
+  return buffer;
+}
+function sound(type,power,x){
+  if(!audio||!audible)return;
+  const time=audio.currentTime, pitch=.93+Math.random()*.12+power*.035;
+  const mix=audio.createGain();
+  mix.gain.value=.42+.26*power;
+  if(audio.createStereoPanner){
+    const pan=audio.createStereoPanner();
+    pan.pan.value=clamp((x-.5)*.9,-.55,.55);
+    mix.connect(pan).connect(master);
+  }else mix.connect(master);
+  function layer(wave,start,duration,f0,f1,volume,attack=.002){
+    const t=start+time,end=t+duration,env=audio.createGain();
+    let osc,freq;
+    if(wave==='noise'){
+      osc=audio.createBufferSource();osc.buffer=noise;
+      const filter=audio.createBiquadFilter();
+      filter.type='bandpass';filter.Q.value=.72;
+      freq=filter.frequency;
+      osc.connect(filter).connect(env);
+    }else{
+      osc=audio.createOscillator();osc.type=wave;freq=osc.frequency;osc.connect(env);
+    }
+    freq.setValueAtTime(f0*pitch,t);
+    freq.exponentialRampToValueAtTime(f1*pitch,end);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(volume,t+attack);
+    env.gain.exponentialRampToValueAtTime(volume*.035,t+duration*.62);
+    env.gain.exponentialRampToValueAtTime(.0001,end);
+    env.connect(mix);
+    osc.start(t,Math.random()*.1);osc.stop(end+.01);
+  }
+  switch(type){
+    case 'palm':
+      layer('noise',0,.132,1460,370,.79);
+      layer('noise',.004,.063,3800,1080,.49);
+      layer('sine',0,.17,184,49,.63);
+      layer('sine',.009,.13,515,148,.28);
+      break;
+    case 'whip':
+      layer('noise',0,.092,480,6900,.48,.041);
+      layer('noise',.042,.088,8800,2400,1.18,.0006);
+      layer('triangle',.043,.077,1760,176,.44,.0008);
+      layer('noise',.051,.23,3150,420,.48);
+      layer('sine',.045,.15,195,58,.56);
+      break;
+    case 'swatter':
+      layer('noise',0,.095,4800,2050,.97);
+      layer('triangle',0,.12,730,450,.34);
+      layer('sine',.002,.139,231,92,.43);
+      for(let i=1;i<=3;i++)layer('noise',i*.029,.072,3850,1250,.56/i);
+      break;
+    case 'cable':
+      layer('noise',0,.08,1600,680,.67);
+      layer('triangle',0,.21,391,88,.54);
+      layer('noise',.07,.071,5300,1700,.59);
+      layer('sine',.071,.096,1680,1020,.29);
+      layer('sine',.075,.15,302,93,.37);
+      break;
+    case 'slipper':
+      layer('noise',0,.064,2700,630,.84,.0009);
+      layer('sine',0,.19,145,43,.75);
+      layer('triangle',.006,.1,466,116,.26);
+      layer('noise',.028,.11,1180,330,.8,.0014);
+      layer('sine',.03,.116,280,93,.38);
+      break;
+    case 'belt':
+      layer('noise',0,.067,370,3550,.54,.02);
+      layer('noise',.023,.122,3700,550,.95,.0007);
+      layer('sine',.024,.18,136,46,.66);
+      layer('triangle',.026,.085,804,122,.32);
+      layer('noise',.047,.16,1800,360,.46);
+      break;
+    case 'stick':
+      layer('noise',0,.052,3120,810,.75,.0007);
+      layer('sine',0,.116,620,503,.44);
+      layer('sine',.001,.085,1220,1065,.21);
+      layer('sine',.003,.152,285,147,.53);
+      break;
+    case 'stun':
+      layer('sine',0,.13,195,54,.45);
+      layer('sawtooth',0,.25,124,73,.23);
+      for(let i=0;i<8;i++){
+        const t=i*.026+Math.random()*.006;
+        layer('noise',t,.028,6600,1360,.62,.0004);
+        layer('square',t,.023,185+Math.random()*360,96,.14,.0006);
+      }
+      break;
+    case 'sausage':
+      layer('sine',0,.2,164,42,.76);
+      layer('noise',.002,.091,1500,470,.7);
+      layer('sine',.012,.083,380,1150,.28,.008);
+      layer('noise',.032,.21,2600,470,.37,.018);
+      break;
+    case 'kiss': {
+      kissSound??=pcmBuffer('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');
+      const kiss=audio.createBufferSource();
+      kiss.buffer=kissSound;
+      kiss.connect(mix);
+      kiss.start(time);
+      break;
+    }
+    case 'plunger': {
+      releasePop??=pcmBuffer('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');
+      const pop=audio.createBufferSource();
+      pop.buffer=releasePop;
+      pop.playbackRate.value=2**(1/12);
+      pop.connect(mix);
+      pop.start(time);
+      break;
+    }
+    case 'duster':
+      layer('noise',0,.35,900,8600,.59,.052);
+      layer('noise',.045,.32,4500,510,.41,.074);
+      layer('sine',.021,.21,153,61,.33,.014);
+      for(let i=0;i<6;i++)layer('noise',.02+i*.024,.064,6800,3080,.21);
+  }
+}
+const cordArt=$('cord'),cordStep=1/180;
+let cord=null;
+function dropCord(){
+  cord=null;
+  cordArt.style.opacity=0;
+}
+function takeCord(x,y){
+  const whip=tool==='whip',belt=tool==='belt';
+  const n=whip?22:belt?18:15,len=side*(whip?.82:belt?.73:.56)/n;
+  const dir=x<box.left+side*.5?1:-1,angle=dir>0?-.76:-Math.PI+.76;
+  const pts=[];
+  for(let i=0;i<=n;i++){
+    if(i){
+      const a=angle+dir*(whip?2.54:2.28)*(1-Math.exp(-(i-1)/(whip?3.4:4.2)));
+      x+=Math.cos(a)*len;y+=Math.sin(a)*len;
+    }
+    // 鞭梢逐渐变轻，数据线末端的接头比线身重。
+    const inv=i===0?0:whip?1/(1-.84*i/n):!belt&&i===n?.24:1;
+    pts.push({x,y,oldX:x,oldY:y,inv});
+  }
+  cord={whip,belt,n,len,pts,angle,target:angle,time:performance.now(),travel:0,locked:false,back:0,
+        x:pts[0].x,y:pts[0].y,dx:dir,dy:0,lastMove:0};
+  $('leatherCord').style.display=whip?'':'none';
+  $('dataCord').style.display=tool==='cable'?'':'none';
+  $('beltCord').style.display=belt?'':'none';
+}
+// 每一步沿手势推动握柄，后方质点靠惯性、重力、抗弯力和定长约束运动。
+function stepCord(r,mx,my){
+  const {pts:p,len,n,whip}=r,travel=Math.hypot(mx,my);
+  if(travel>.01){
+    r.travel+=travel;r.lastMove=r.time;
+    const dx=mx/travel,dy=my/travel;
+    r.target=Math.atan2(dy-.54,dx);
+    if(r.locked){
+      r.back=Math.max(0,r.back-mx*r.hitX-my*r.hitY);
+      if(r.back>side*.074){r.locked=false;r.back=0}
+    }
+    r.dx=dx;r.dy=dy;
+  }
+  const delta=r.target-r.angle;
+  r.angle+=clamp(Math.atan2(Math.sin(delta),Math.cos(delta))*.23,-.21,.21);
+  const gravity=side*9.5*cordStep*cordStep;
+  for(let i=0;i<=n;i++){
+    const q=p[i],vx=q.x-q.oldX,vy=q.y-q.oldY;
+    const speed=Math.hypot(vx,vy)/(side*cordStep);
+    const retention=(whip?.982:.978)/(1+speed*(whip?.003:.004));
+    q.oldX=q.x;q.oldY=q.y;
+    if(i>0){q.x+=vx*retention;q.y+=vy*retention+gravity}
+  }
+  p[0].x+=mx;p[0].y+=my;
+  const grip=whip?.18:r.belt?.36:.26;
+  p[1].x+=(p[0].x+Math.cos(r.angle)*len-p[1].x)*grip;
+  p[1].y+=(p[0].y+Math.sin(r.angle)*len-p[1].y)*grip;
+  // 限制相邻线段的弯角，用转角梯度按质量分配修正量。
+  for(let pass=0;pass<24;pass++){
+    if(pass%3===0)for(let i=1;i<n;i++){
+      const a=p[i-1],b=p[i],c=p[i+1];
+      const u=b.x-a.x,v=b.y-a.y,x=c.x-b.x,y=c.y-b.y;
+      const angle=Math.atan2(u*y-v*x,u*x+v*y);
+      const limit=whip?.72+.38*i/n:r.belt?.43:.54;
+      const stiffness=whip?.026*(1-i/n)+.012:r.belt?.095:.065;
+      const bend=angle-clamp(angle,-limit,limit)*(1-stiffness);
+      const d1=Math.max(.1,u*u+v*v),d2=Math.max(.1,x*x+y*y);
+      const ax=-v/d1,ay=u/d1,cx=-y/d2,cy=x/d2,bx=-ax-cx,by=-ay-cy;
+      const m=bend/(a.inv/d1+c.inv/d2+b.inv*(bx*bx+by*by));
+      a.x-=ax*m*a.inv;a.y-=ay*m*a.inv;
+      b.x-=bx*m*b.inv;b.y-=by*m*b.inv;
+      c.x-=cx*m*c.inv;c.y-=cy*m*c.inv;
+    }
+    for(let i=n;i>=1;i--){
+      const a=p[i-1],b=p[i],x=b.x-a.x,y=b.y-a.y;
+      const error=(1-len/(Math.sqrt(x*x+y*y)||len))/(a.inv+b.inv)*1.44;
+      a.x+=x*error*a.inv;a.y+=y*error*a.inv;
+      b.x-=x*error*b.inv;b.y-=y*error*b.inv;
+    }
+  }
+  // 从握柄向外消除快速甩动后残留的伸长量。
+  for(let i=1;i<=n;i++){
+    const a=p[i-1],b=p[i],x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y);
+    b.x=a.x+(d?x/d:Math.cos(r.angle))*len;
+    b.y=a.y+(d?y/d:Math.sin(r.angle))*len;
+  }
+  if(!r.locked&&r.travel>clamp(side*.044,9,18)&&r.time-r.lastMove<175)cordContact(r);
+}
+function cordContact(r){
+  const {pts:p,n}=r;
+  // 金属接头和鞭梢也参加碰撞，采样到工具的可见末端。
+  const tip=p[n],prev=p[n-1],reach=(r.whip?.055:r.belt?.032:.116)*side/r.len;
+  const points=p.slice();
+  for(let i=1;i<=3;i++){
+    const t=reach*i/3;
+    points.push({x:tip.x+(tip.x-prev.x)*t,y:tip.y+(tip.y-prev.y)*t,
+      oldX:tip.oldX+(tip.oldX-prev.oldX)*t,oldY:tip.oldY+(tip.oldY-prev.oldY)*t});
+  }
+  let best=null,score=0;
+  for(let i=1;i<points.length;i++){
+    const q=points[i],mx=q.x-q.oldX,my=q.y-q.oldY,len=Math.hypot(mx,my);
+    const speed=len/(side*cordStep);
+    if(speed<.13)continue;
+    const count=Math.max(1,Math.ceil(len/(side*.021)));
+    for(let j=count;j>0;j--){
+      const point=contact(q.oldX+mx*j/count,q.oldY+my*j/count);
+      if(!point)continue;
+      const value=speed*(.35+i/n);
+      if(value>score){best={point,i,speed,dx:mx/len,dy:my/len,t:j/count};score=value}
+      break;
+    }
+  }
+  if(!best)return;
+  const {point,i,speed,dx,dy,t}=best;
+  // 碰到边缘后允许线身继续贴入，最多等待两个显示帧。
+  if(!r.entered)r.entered=r.time;
+  if(r.time-r.entered<28&&!contact(point.px-dx*side*.11,point.py-dy*side*.11))return;
+  const trace=points.slice(Math.max(0,i-7),i+8).map(q=>{
+    const [x,y]=surfaceAt((q.oldX+(q.x-q.oldX)*t-box.left)/side,(q.oldY+(q.y-q.oldY)*t-box.top)/side);
+    return {x,y};
+  });
+  strike(point,dx,dy,speed,trace);
+  r.entered=0;r.locked=true;r.hitX=r.dx;r.hitY=r.dy;
+  for(let j=2;j<=n;j++){
+    const q=p[j],loss=.63*Math.exp(-((j-i)**2)/14);
+    q.oldX+=(q.x-q.oldX)*loss;
+    q.oldY+=(q.y-q.oldY+side*.009)*loss;
+  }
+}
+function smoothPath(p){
+  let d='M'+p[0].x+' '+p[0].y;
+  for(let i=1;i<p.length-1;i++){
+    const a=p[i],b=p[i+1];
+    d+=' Q'+a.x+' '+a.y+' '+(a.x+b.x)*.5+' '+(a.y+b.y)*.5;
+  }
+  return d+' L'+p.at(-1).x+' '+p.at(-1).y;
+}
+function drawCord(r){
+  const {pts:p,n,whip}=r;
+  const head=Math.atan2(p[1].y-p[0].y,p[1].x-p[0].x);
+  const end=p[n],angle=Math.atan2(end.y-p[n-1].y,end.x-p[n-1].x);
+  const k=side/260;
+  function place(id,q,theta,s,offset){
+    $(id).setAttribute('transform','translate('+q.x+' '+q.y+') rotate('+theta*180/Math.PI+') scale('+s+') translate(0 '+offset+')');
+  }
+  if(whip){
+    // 宽度沿着鞭身法线逐渐收细，高光和末梢跟随切线转动。
+    const a=[],b=[],shine=[];
+    for(let i=0;i<=n;i++){
+      const q=p[i],u=p[Math.max(i-1,0)],v=p[Math.min(i+1,n)];
+      const t=Math.atan2(v.y-u.y,v.x-u.x),w=(4.4-3.55*i/n)*k;
+      const x=Math.sin(t)*w,y=-Math.cos(t)*w;
+      a.push({x:q.x+x,y:q.y+y});b.push({x:q.x-x,y:q.y-y});
+      shine.push({x:q.x+x*.36,y:q.y+y*.36});
+    }
+    $('lash').setAttribute('d',smoothPath(a.concat(b.reverse()))+' Z');
+    $('gloss').setAttribute('d',smoothPath(shine));
+    $('gloss').setAttribute('stroke-width',1.25*k);
+    place('handle',p[0],head+Math.PI/2,k,6);
+    place('tassel',end,angle,k,0);
+  }else if(r.belt){
+    $('beltCord').style.fontSize=k+'px';
+    $('band').setAttribute('d',smoothPath(p));
+    $('eyelets').setAttribute('d',smoothPath(p.slice(-6)));
+    place('beltGrip',p[0],head,k,0);
+  }else{
+    const path=smoothPath(p);
+    for(const id of ['wirePath','coat','sheen'])$(id).setAttribute('d',path);
+    $('dataCord').style.fontSize=k+'px';
+    place('usbStart',p[0],head-Math.PI/2,k*.92,-18);
+    place('usbEnd',end,angle+Math.PI/2,k*.94,-16);
+  }
+}
+function animateCord(now){
+  const fade=drag?1:clamp((release+360-now)/245,0,1);
+  if(!fade){dropCord();return}
+  const r=cord;
+  r.time=Math.max(r.time,now-90);
+  const steps=Math.floor((now-r.time)/(1000*cordStep));
+  for(let i=steps;i>0;i--){
+    const x=r.x-r.pts[0].x,y=r.y-r.pts[0].y;
+    const f=Math.min(1/i,side*.081/Math.max(.001,Math.hypot(x,y)));
+    r.time+=1000*cordStep;
+    stepCord(r,x*f,y*f);
+  }
+  cordArt.style.opacity=fade;
+  drawCord(r);
+}
+const specs={
+  palm:   {power:1,   radius:.17, size:.31,alpha:.44,tilt:17,offset:.012},
+  whip:   {power:1.15,radius:.088,size:.34,alpha:.62},
+  swatter:{power:.91, radius:.16, size:.33,alpha:.54,tilt:37},
+  cable:  {power:.86, radius:.11, size:.31,alpha:.64},
+  slipper:{power:1.1, radius:.19, size:.38,alpha:.56,tilt:35,offset:0},
+  belt:   {power:1.14,radius:.13, size:.36,alpha:.62},
+  stick:  {power:1.12,radius:.10, size:.39,alpha:.59,tilt:40,offset:.035},
+  stun:   {power:1,   radius:.09, size:.24,alpha:.72,tilt:37,offset:.066},
+  sausage:{power:.99, radius:.15, size:.37,alpha:.50,tilt:40,offset:0},
+  duster: {power:.63, radius:.18, size:.32,alpha:.45}
+};
+let raf=0,drag=null,release=-1000,pose,scoreAnim;
+function requestFrame(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(now){
+  raf=0;
+  if(cord)animateCord(now);
+  const repaint=updateTexture(now);
+  if(drag?.grip||movingUntil>now){
+    integrate(now);deform();
+  }else if(movingUntil||repaint){
+    rest();
+    deform();
+  }
+  if(pose)drawTool(now);
+  effects(now);
+  if(drag?.grip||movingUntil||hearts.length||prints.length||sweep.length||cord||pose&&!drag)requestFrame();
+}
+function drawTool(now){
+  const fade=drag?1:clamp(1-(now-release)/190,0,1);
+  if(!fade){pose=null;striker.style.opacity=0;return}
+  if(pose.grip){
+    const g=pose.grip;
+    if(drag){
+      // 从抓住的材质点求出当前屏幕位置，让道具贴住果肉。
+      let x=g.u+g.dx,y=g.v+g.dy;
+      for(let i=0;i<3;i++){
+        const [u,v]=surfaceAt(x,y);
+        x+=g.u-u;y+=g.v-v;
+      }
+      pose.x=box.left+side*x;pose.y=box.top+side*y;
+      // 用实际拖动方向控制道具的朝向。
+      const dx=drag.x-g.x,dy=drag.y-g.y,d=Math.hypot(dx,dy)/side;
+      pose.bearing=d?Math.atan2(dx,-dy):0;
+      pose.tilt=.74*Math.tanh(d*(2+2*d));
+    }
+    const depth=reduce.matches?0:clamp(1-(now-pose.start)/95,0,1)+2*(1-fade);
+    if(g.kiss){
+      striker.style.opacity=Math.max(0,2*fade-1);
+      striker.style.transform=`translate(${pose.x}px,${pose.y}px) translate(-50%,-50%) rotate(${g.dx*65-9}deg) scale(${.76+.15*depth},${.72+.23*depth})`;
+      return;
+    }
+    const bearing=pose.bearing||0,angle=bearing*180/Math.PI;
+    const tilt=(pose.tilt||0)*fade,s=Math.sin(tilt),c=Math.cos(tilt);
+    // 固定杯沿。柄身投影随倾角伸长，圆形端面同步缩成椭圆。
+    const x=7*s*Math.sin(bearing),y=-7*s*Math.cos(bearing),len=57*s;
+    const size=1+.17*depth-.1*(1-c);
+    $('cupNeck').setAttribute('transform',`translate(${x} ${y})`);
+    $('cupShade').setAttribute('d',`M${x} ${y}L${8+2*x} ${10+2*y}`);
+    $('cupAxis').setAttribute('transform',`rotate(${angle})`);
+    $('woodShaft').setAttribute('d',`M-7.5 0A7.5 ${7.5*c} 0 0 0 7.5 0L9 ${-len}H-9Z`);
+    $('shaftLight').setAttribute('d',`M-3.8 0L-4.5 ${-len}`);
+    $('woodEnd').setAttribute('transform',`translate(0 ${-len}) scale(${size} ${size*c}) rotate(${-angle})`);
+    striker.style.opacity=fade;
+    striker.style.transform='translate('+pose.x+'px,'+pose.y+'px) translate(-50%,-50%) scale('+(1+.115*depth)+')';
+    return;
+  }
+  // 快速划过时也让工具在命中点短暂停留，再随手势离开。
+  const t=pose.hit?clamp((now-hitTime)/175,0,1):1;
+  const follow=clamp((t-.27)/.73,0,1)**2;
+  const h=t<1?pose.hit:pose;
+  const recoil=reduce.matches?0:Math.sin(t*Math.PI);
+  const offset=specs[tool].offset??.074;
+  const px=h.x+(pose.x-h.x)*follow+side*(offset*h.sign+recoil*h.dx*.065);
+  const py=h.y+(pose.y-h.y)*follow+side*(offset-recoil*.072);
+  const angle=h.angle+recoil*h.sign*17;
+  const scale=1+recoil*.13;
+  if(h.jet&&now-h.jet.time<100)aimJet(h.jet,px,py,angle,h.sign,scale);
+  striker.style.opacity=.94*fade;
+  striker.style.transform='translate('+px+'px,'+py+'px) translate(-50%,-50%) rotate('+angle+'deg) scale('+(h.sign*scale)+','+scale+')';
+}
+function strike({px,py,u:x,v:y,lobe},dx,dy,speed,trace){
+  activeShake=null;
+  const now=performance.now(), spec=specs[tool];
+  const strength=clamp(.49+Math.sqrt(speed)*.4,.52,1.32);
+  const sign=pose?.sign??(dx>0?-1:1);
+  const angle=spec.tilt?((pose?.angle||0)-spec.tilt*sign)*Math.PI/180:Math.atan2(dy,dx);
+  if(tool==='sausage'&&!drag){
+    pose={x:px,y:py,dx,sign,angle:0};
+    release=now;
+  }
+  if(pose&&(drag||tool==='sausage')){
+    pose.hit={x:px,y:py,dx,sign,angle:pose.angle};
+    if(tool==='sausage'){
+      const jet=pose.hit.jet={time:now,speed:(1.33+.36*strength)*(reduce.matches?.45:1)};
+      aimJet(jet,px,py,pose.angle,sign,1);
+      jets.push(jet);
+    }
+  }
+  addPrint({x,y,lobe,trace,type:tool,time:now,angle,sign,size:spec.size*(.86+.15*strength),alpha:spec.alpha*(.7+.28*strength)});
+  impulse(lobe,x,y,dx,dy,strength*spec.power,spec.radius,now);
+  burst(px,py,dx,dy,strength,now);
+  sound(tool,strength,x);
+  hitTime=now;
+  hits.value=++score;
+  if(!reduce.matches){
+    scoreAnim?.cancel();
+    scoreAnim=hits.animate([{transform:'scale(.86)'},{transform:'scale(1.23) rotate(-4deg)',offset:.33},{transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+  }
+  requestFrame();
+}
+function contact(px,py){
+  const x=(px-box.left)/side,y=(py-box.top)/side;
+  if(x< -pad||x>1+pad||y< -pad||y>1+pad)return;
+  const [u,v]=surfaceAt(x,y);
+  if(u<0||v<0||u>=1||v>=1)return;
+  const j=v*S|0;
+  if((clean[j*S+(u*S|0)]>>>24)>95)return {px,py,u,v,lobe:lobes[u<seamAt(v)?0:1]};
+}
+function start(e){
+  if(!e.isPrimary||e.button!==0||drag||e.target.closest('button,#tools'))return;
+  const x=e.clientX,y=e.clientY,point=contact(x,y);
+  if(canPull()&&!point)return;
+  e.preventDefault();
+  game.setPointerCapture(e.pointerId);
+  if(canPull()){beginPinch(e.pointerId,point);return}
+  unlock();
+  game.classList.add('dragging');
+  drag={id:e.pointerId,x,y,time:e.timeStamp,speed:0,walk:0,inside:0,dx:0,dy:0,locked:false,back:0,beganInside:!!point};
+  if(tool==='whip'||tool==='cable'||tool==='belt'){
+    pose=null;takeCord(x,y);requestFrame();return;
+  }
+  pose={x,y,angle:0,sign:1,dx:0};
+  sweep.length=0;
+  sweep.push({x,y,time:performance.now()});
+  requestFrame();
+}
+function move(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=drag,x=e.clientX,y=e.clientY;
+  if(p.grip){movePinch(x,y);return}
+  if(cord){cord.x=x;cord.y=y;return}
+  const mx=x-p.x,my=y-p.y,len=Math.hypot(mx,my);
+  if(len<.4)return;
+  const dx=mx/len,dy=my/len,delta=Math.max(3,e.timeStamp-p.time);
+  const speed=len*1000/(delta*side);
+  p.speed=delta>90?speed:p.speed*.35+speed*.65;
+  const now=performance.now();
+  const sign=dx>.15?-1:dx<-.15?1:pose.sign;
+  const angle=dy*20+dx*4;
+  pose={x,y,angle,sign,dx,hit:pose.hit};
+  sweep.push({x,y,time:now});
+  requestFrame();
+  const threshold=clamp(side*.044,9,18);
+  if(p.locked){
+    const dot=mx*p.dx+my*p.dy;
+    p.back=Math.max(0,p.back-dot);
+    if(p.back>threshold&&now-hitTime>56){
+      p.locked=false;p.walk=p.back;p.inside=0;p.back=0;p.beganInside=true;
+    }
+  }
+  p.walk+=len;
+  // 对整段轨迹采样，快速划过时即使两个事件都落在桃子外也能命中。
+  const steps=Math.min(240,Math.max(1,Math.ceil(len/5)));
+  let first,last;
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    const point=contact(p.x+mx*t,p.y+my*t);
+    if(point){first??=point;last=point}
+  }
+  if(!last){
+    if(p.locked){p.walk=0;p.locked=false;p.back=0}
+    p.inside=0;p.beganInside=false;p.pending=null;
+  }else if(!p.locked){
+    const span=Math.hypot(last.px-first.px,last.py-first.py);
+    p.inside+=span;
+    if(p.walk>=threshold){
+      const point=span>side*.24?contact((first.px+last.px)/2,(first.py+last.py)/2)||last:last;
+      p.pending={point,dx,dy};
+      if(p.beganInside||p.inside>=side*.135||!contact(x,y))land(p);
+    }
+  }
+  p.x=x;p.y=y;p.time=e.timeStamp;
+}
+function land(p){
+  const {point,dx,dy}=p.pending;
+  strike(point,dx,dy,p.speed);
+  p.pending=null;p.locked=true;p.dx=dx;p.dy=dy;
+}
+function finish(e){
+  if(!drag||e?.pointerId!=null&&drag.id!==e.pointerId)return;
+  if(e?.type==='pointerup'){
+    if(audio?.state==='suspended')unlock();
+    move(e);
+    if(drag.pending)land(drag);
+  }else dropCord();
+  release=performance.now();
+  const g=drag.grip;
+  if(g){
+    pinchConstraint(g,true);
+    if((g.suction||g.kiss)&&(e?.type==='pointerup'||e?.type==='keyup')){
+      const angle=g.kiss?(g.dx*65-9)*Math.PI/180:0;
+      addPrint({x:g.u,y:g.v,lobe:g.lobe,type:tool,time:release,angle,size:g.kiss?.32:.42,alpha:.72});
+      sound(tool,.86+2.5*Math.hypot(g.dx,g.dy),g.u+g.dx);
+    }
+    movingUntil=release+1250;
+  }
+  drag=null;
+  game.classList.remove('dragging');
+  requestFrame();
+}
+game.addEventListener('pointerdown',start);
+game.addEventListener('pointermove',move);
+// 捕获可能比松手先结束。贴住果肉的道具等同一指针的松手或取消。
+for(const evt of ['pointerup','pointercancel'])window.addEventListener(evt,finish,true);
+game.addEventListener('lostpointercapture',e=>{
+  if(!drag?.grip?.suction&&!drag?.grip?.kiss)finish(e);
+});
+document.documentElement.addEventListener('pointerleave',e=>{
+  if((drag?.grip?.suction||drag?.grip?.kiss)&&!game.hasPointerCapture(e.pointerId))finish(e);
+});
+window.addEventListener('blur',()=>finish());
+game.addEventListener('contextmenu',e=>e.preventDefault());
+const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+arena.addEventListener('keydown',e=>{
+  if(canPull()){
+    const dir=directions[e.key];
+    if(!dir&&e.key!==' '&&e.key!=='Enter')return;
+    e.preventDefault();
+    if(!drag){
+      const point=contact(box.left+side*(e.key==='ArrowRight'?.77:.32),box.top+side*.56);
+      if(point)beginPinch('keys',point);
+    }
+    if(dir&&drag?.id==='keys'){
+      const step=(e.repeat?.035:.13)*side;
+      movePinch(drag.x+dir[0]*step,drag.y+dir[1]*step);
+    }
+    return;
+  }
+  if(e.key!==' '&&e.key!=='Enter')return;
+  e.preventDefault();
+  if(e.repeat)return;
+  unlock();
+  const x=score%2?.76:.31;
+  const target=contact(box.left+x*side,box.top+.55*side);
+  if(target)strike(target,score%2?-1:1,0,1.6);
+});
+for(const evt of ['keyup','blur'])arena.addEventListener(evt,e=>{
+  if(drag?.id==='keys')finish(e);
+});
+$('reset').onclick=()=>{
+  finish();dropCord();
+  prints.length=hearts.length=sweep.length=jets.length=0;
+  rest();dirty=false;hitTime=-1000;pose=null;
+  texture=clean;
+  striker.style.opacity=0;
+  scoreAnim?.cancel();
+  hits.value=score=0;
+  deform();effects(performance.now());
+  if(!reduce.matches)$('reset').firstElementChild.animate([{transform:'rotate(-360deg)'}],{duration:360,easing:'ease-in-out'});
+};
+resize(); addEventListener("resize",resize);</script></body></html>
