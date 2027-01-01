@@ -1,6 +1,6 @@
 # 🍑 蜜桃拍拍！ · Slap That Peach
 
-[在线游玩](https://scienmicroit.github.io/slap-that-peach/) · [单文件版（右键另存为）](https://scienmicroit.github.io/slap-that-peach/index.html)
+[在线游玩](https://scienmicroit.github.io/slap-that-peach/)
 
 用鼠标或手指划过蜜桃，看看它怎么回弹。左右两瓣会各自晃动，爱心从碰到的位置冒出来，印痕在一秒内淡去。
 
@@ -18,4 +18,4 @@
 
 ## 许可与音效
 
-游戏代码采用 [MIT 许可证](./LICENSE)。第三方音效沿用其原有授权。
+游戏代码采用 [MIT 许可证](./LICENSE)。
